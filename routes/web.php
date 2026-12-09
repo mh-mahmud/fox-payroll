@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\AttendanceDeviceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BloggerCategoryController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CourierIntegrationController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeviceSyncController;
 use App\Http\Controllers\DynamicTableController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeCustomAttributeController;
@@ -225,6 +227,9 @@ Route::group(['middleware' => ['auth', 'check-permission']], function () {
 	Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->withoutMiddleware('check-permission');
 	Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard')->withoutMiddleware(['auth', 'check-permission']);
 	Route::get('/profile', [DashboardController::class, 'profile'])->name('profile')->withoutMiddleware('check-permission');
+	Route::resource('devices', AttendanceDeviceController::class)->except(['show']);
+	Route::get('device-sync/status', [DeviceSyncController::class, 'status'])->name('device-sync.status');
+	Route::get('device-sync/logs', [DeviceSyncController::class, 'logs'])->name('device-sync.logs');
 
 	// agents route
 	Route::get('/agents', [AgentController::class, 'index'])->name('agents-index')->middleware(['check-permission']);

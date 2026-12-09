@@ -50,12 +50,16 @@
 		<!--begin::Page-->
 		<div class="page d-flex flex-row flex-column-fluid">
 			<!--begin::Aside-->
-			<div id="kt_aside" class="aside aside-dark aside-hoverable" data-kt-drawer="true" data-kt-drawer-name="aside" data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'200px', '300px': '250px'}" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
+			<div id="kt_aside" class="aside aside-dark aside-hoverable hrm-sidebar" data-kt-drawer="true" data-kt-drawer-name="aside" data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'280px', '300px': '280px'}" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
 				<!--begin::Brand-->
 				<div class="aside-logo flex-column-auto" id="kt_aside_logo">
 					<!--begin::Logo-->
-					<a href="{{ route('login') }}">
-						<img alt="Logo" src="{{url('/')}}/assets/media/logos/fox-technologies.jpg" class="h-50px logo" />
+					<a class="hrm-brand" href="{{ route('dashboard') }}">
+						<img alt="" src="{{ asset('assets/media/logos/fox-technologies.jpg') }}" class="logo" />
+						<span class="hrm-brand-copy">
+							<strong>Fox Payroll</strong>
+							<small>People operations</small>
+						</span>
 					</a>
 					<!--end::Logo-->
 					<!--begin::Aside toggler-->
@@ -76,20 +80,27 @@
 				<div class="aside-menu flex-column-fluid">
 					<!--begin::Aside Menu-->
 					<div class="hover-scroll-overlay-y my-5 my-lg-5" id="kt_aside_menu_wrapper" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-height="auto" data-kt-scroll-dependencies="#kt_aside_logo, #kt_aside_footer" data-kt-scroll-wrappers="#kt_aside_menu" data-kt-scroll-offset="0">
+						<div class="hrm-menu-search">
+							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+								<circle cx="10.8" cy="10.8" r="6.8"></circle>
+								<path d="m16 16 4.5 4.5"></path>
+							</svg>
+							<input type="search" id="hrm-menu-search" placeholder="Search menu..." aria-label="Search menu" autocomplete="off">
+						</div>
 						<!--begin::Menu-->
-						<div class="menu menu-column menu-title-gray-800 menu-state-title-primary menu-state-icon-primary menu-state-bullet-primary menu-arrow-gray-500" id="#kt_aside_menu" data-kt-menu="true">
+						<div class="menu menu-column menu-title-gray-800 menu-state-title-primary menu-state-icon-primary menu-state-bullet-primary menu-arrow-gray-500" id="kt_aside_menu" data-kt-menu="true">
 							@php
 								$sidebarUser = Auth::user() ?: Auth::guard('employee')->user();
 								$canSeeRoute = fn (string $routeName) =>
 									$sidebarUser->user_type === 'admin' || $sidebarUser->hasPermission($routeName);
 							@endphp
-							<div class="menu-item">
+							<div class="menu-item hrm-menu-heading" data-menu-section="Overview">
 								<div class="menu-content pb-2">
-									<span class="menu-section text-muted text-uppercase fs-8 ls-1">Dashboard</span>
+									<span class="menu-section text-muted text-uppercase fs-8 ls-1">Overview</span>
 								</div>
 							</div>
 							<div class="menu-item">
-								<a class="menu-link active" href="{{ route('dashboard') }}">
+								<a class="menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
 									<span class="menu-icon">
 										<!--begin::Svg Icon | path: icons/duotune/general/gen025.svg-->
 										<span class="svg-icon svg-icon-2">
@@ -203,9 +214,9 @@
 
 
 
-							<div class="menu-item">
+							<div class="menu-item hrm-menu-heading" id="hrm-apps-heading">
 								<div class="menu-content pt-8 pb-2">
-									<span class="menu-section text-muted text-uppercase fs-8 ls-1">APPS</span>
+									<span class="menu-section text-muted text-uppercase fs-8 ls-1">Applications</span>
 								</div>
 							</div>
 
@@ -384,6 +395,41 @@
 									<div class="menu-item"><a class="menu-link {{ request()->routeIs('attendance-policies.*') ? 'active' : '' }}" href="{{ route('attendance-policies.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Attendance Policies</span></a></div>
 								</div>
 							</div>
+
+							@if($canSeeRoute('devices.index'))
+							<div class="menu-item">
+								<a class="menu-link {{ request()->routeIs('devices.*') ? 'active' : '' }}" href="{{ route('devices.index') }}">
+									<span class="menu-icon"><span class="svg-icon svg-icon-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span></span>
+									<span class="menu-title">Devices</span>
+								</a>
+							</div>
+							@endif
+							@if($canSeeRoute('device-sync.status') || $canSeeRoute('device-sync.logs'))
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('device-sync.*') ? 'here show' : '' }}">
+								<span class="menu-link">
+									<span class="menu-icon"><span class="svg-icon svg-icon-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h16M4 17h11"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></span></span>
+									<span class="menu-title">Device Sync</span><span class="menu-arrow"></span>
+								</span>
+								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									@if($canSeeRoute('device-sync.status'))
+									<div class="menu-item">
+										<a class="menu-link {{ request()->routeIs('device-sync.status') ? 'active' : '' }}" href="{{ route('device-sync.status') }}">
+											<span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+											<span class="menu-title">Sync Status</span>
+										</a>
+									</div>
+									@endif
+									@if($canSeeRoute('device-sync.logs'))
+									<div class="menu-item">
+										<a class="menu-link {{ request()->routeIs('device-sync.logs') ? 'active' : '' }}" href="{{ route('device-sync.logs') }}">
+											<span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+											<span class="menu-title">Sync Log</span>
+										</a>
+									</div>
+									@endif
+								</div>
+							</div>
+							@endif
 
 							<!-- Leave Management Menu -->
 							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('leave-types*', 'leave-policies*', 'leave-applications*', 'leave-balances*') ? 'here show' : '' }}">
@@ -667,6 +713,7 @@
 
 						</div>
 						<!--end::Menu-->
+						<p class="hrm-menu-empty" id="hrm-menu-empty" role="status" hidden>No menu items match your search.</p>
 					</div>
 					<!--end::Aside Menu-->
 				</div>
@@ -3388,6 +3435,123 @@
 			if (lifecycleMenu && performanceMenu && lifecycleMenu !== performanceMenu) {
 				lifecycleMenu.insertAdjacentElement('afterend', performanceMenu);
 			}
+
+			const menu = document.getElementById('kt_aside_menu');
+			const searchInput = document.getElementById('hrm-menu-search');
+			const emptyMessage = document.getElementById('hrm-menu-empty');
+
+			if (!menu || !searchInput || !emptyMessage) {
+				return;
+			}
+
+			const applicationsHeading = document.getElementById('hrm-apps-heading');
+			if (applicationsHeading) {
+				applicationsHeading.remove();
+			}
+
+			const normalize = value => value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+			const getSection = title => {
+				const value = normalize(title);
+
+				if (['recruit', 'lifecycle', 'performance', 'training'].some(term => value.includes(term))) {
+					return 'Talent & Growth';
+				}
+				if (['employee', 'organizationchart', 'organizationstructure', 'attendance', 'leave', 'shift', 'branch', 'department', 'designation', 'agent'].some(term => value.includes(term))) {
+					return 'Workforce Management';
+				}
+				if (['payroll', 'asset', 'salary', 'benefit'].some(term => value.includes(term))) {
+					return 'Finance & Assets';
+				}
+				if (['meeting', 'event', 'newsletter', 'career', 'faq', 'communication'].some(term => value.includes(term))) {
+					return 'Communications & Content';
+				}
+				if (['device', 'sync'].some(term => value.includes(term))) {
+					return 'Devices';
+				}
+				if (['dashboard', 'home', 'calendar'].includes(value)) {
+					return 'Overview';
+				}
+
+				return 'Applications';
+			};
+
+			const createSectionHeading = title => {
+				const item = document.createElement('div');
+				item.className = 'menu-item hrm-menu-heading';
+				item.dataset.menuSection = title;
+				item.setAttribute('role', 'presentation');
+
+				const content = document.createElement('div');
+				content.className = 'menu-content';
+				const label = document.createElement('span');
+				label.className = 'menu-section text-muted text-uppercase fs-8 ls-1';
+				label.textContent = title;
+				content.appendChild(label);
+				item.appendChild(content);
+				return item;
+			};
+
+			let currentSection = 'Overview';
+			const menuEntries = Array.from(menu.children).filter(item =>
+				item.classList.contains('menu-item') && !item.classList.contains('hrm-menu-heading')
+			);
+
+			menuEntries.forEach(item => {
+				const title = item.querySelector(':scope > .menu-link .menu-title')?.textContent.trim() || '';
+				const section = getSection(title);
+				item.dataset.menuSection = section;
+
+				if (section !== currentSection) {
+					item.before(createSectionHeading(section));
+					currentSection = section;
+				}
+			});
+
+			const headings = Array.from(menu.querySelectorAll(':scope > .hrm-menu-heading'));
+			const filterMenu = () => {
+				const query = normalize(searchInput.value);
+				let visibleCount = 0;
+
+				menuEntries.forEach(item => {
+					const title = item.querySelector(':scope > .menu-link .menu-title')?.textContent.trim() || '';
+					const parentMatches = !query || normalize(title).includes(query);
+					const children = Array.from(item.querySelectorAll(':scope > .menu-sub > .menu-item'));
+					let childMatches = false;
+
+					item.classList.remove('hrm-search-expanded');
+					children.forEach(child => {
+						const childTitle = child.querySelector('.menu-title')?.textContent.trim() || '';
+						const matches = !query || parentMatches || normalize(childTitle).includes(query);
+						child.hidden = !matches;
+						childMatches = childMatches || matches;
+					});
+
+					item.hidden = !(parentMatches || childMatches);
+					if (query && !parentMatches && childMatches) {
+						item.classList.add('hrm-search-expanded');
+					}
+					if (!item.hidden) {
+						visibleCount += 1;
+					}
+				});
+
+				headings.forEach(heading => {
+					const section = heading.dataset.menuSection;
+					heading.hidden = !menuEntries.some(item =>
+						item.dataset.menuSection === section && !item.hidden
+					);
+				});
+
+				emptyMessage.hidden = visibleCount > 0;
+			};
+
+			searchInput.addEventListener('input', filterMenu);
+			searchInput.addEventListener('keydown', event => {
+				if (event.key === 'Escape') {
+					searchInput.value = '';
+					filterMenu();
+				}
+			});
 		});
 	</script>
 	<!--end::Page Custom Javascript-->
