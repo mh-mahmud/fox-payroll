@@ -256,7 +256,7 @@
                     </div>
                     <div class="d-flex justify-content-between align-items-center p-5"><span class="text-muted">Showing
                             {{ $items->firstItem() ?? 0 }} to {{ $items->lastItem() ?? 0 }} of {{ $items->total() }}
-                            results</span>{{ $items->links() }}</div>
+                            results</span>@include('components.pagination', ['paginator' => $items])</div>
                 </div>
             </div>
         </div>
@@ -807,7 +807,7 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center p-5"><span class="text-muted">Showing
                         {{ $items->firstItem() ?? 0 }} to {{ $items->lastItem() ?? 0 }} of {{ $items->total() }}
-                        results</span>{{ $items->links() }}</div>
+                        results</span>@include('components.pagination', ['paginator' => $items])</div>
             </div>
         </div>
     </div>
@@ -1255,7 +1255,7 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center p-5"><span class="text-muted">Showing
                         {{ $items->firstItem() ?? 0 }} to {{ $items->lastItem() ?? 0 }} of {{ $items->total() }}
-                        results</span>{{ $items->links() }}</div>
+                        results</span>@include('components.pagination', ['paginator' => $items])</div>
             </div>
         </div>
     </div>
@@ -1599,7 +1599,7 @@
                 </div>
                 <div class="d-flex justify-content-between p-5"><span class="text-muted">Showing
                         {{ $items->firstItem() ?? 0 }} to {{ $items->lastItem() ?? 0 }} of {{ $items->total() }}
-                        results</span>{{ $items->links() }}</div>
+                        results</span>@include('components.pagination', ['paginator' => $items])</div>
             </div>
         </div>
     </div>
@@ -2192,7 +2192,7 @@
                 </table>
             </div>
         </div>
-        <div class="mt-5">{{ $items->links() }}</div>
+        <div class="mt-5">@include('components.pagination', ['paginator' => $items])</div>
     </div>
 @endif
 
