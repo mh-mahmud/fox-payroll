@@ -29,6 +29,10 @@ use App\Http\Controllers\LeaveTypeController;
 use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\LeaveApplicationController;
 use App\Http\Controllers\LeaveBalanceController;
+use App\Http\Controllers\SalaryComponentController;
+use App\Http\Controllers\EmployeeSalaryController;
+use App\Http\Controllers\PayrollRunController;
+use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationChartController;
 use App\Http\Controllers\FaqController;
@@ -465,6 +469,31 @@ Route::group(['middleware' => ['auth', 'check-permission']], function () {
 	// Leave Balances routes
 	Route::get('leave-balances', [LeaveBalanceController::class, 'index'])->name('leave-balances')->middleware(['check-permission']);
 	Route::post('leave-balances-sync', [LeaveBalanceController::class, 'sync'])->name('leave-balances-sync')->defaults('permission_name', 'leave-balances')->middleware(['check-permission']);
+
+	// Payroll Management routes
+	Route::get('salary-components', [SalaryComponentController::class, 'index'])->name('salary-components.index');
+	Route::post('salary-components', [SalaryComponentController::class, 'store'])->name('salary-components.store')->defaults('permission_name', 'salary-components.index');
+	Route::get('salary-components/{salaryComponent}/edit', [SalaryComponentController::class, 'edit'])->name('salary-components.edit')->defaults('permission_name', 'salary-components.index');
+	Route::put('salary-components/{salaryComponent}', [SalaryComponentController::class, 'update'])->name('salary-components.update')->defaults('permission_name', 'salary-components.index');
+	Route::patch('salary-components/{salaryComponent}/status', [SalaryComponentController::class, 'toggleStatus'])->name('salary-components.status')->defaults('permission_name', 'salary-components.index');
+	Route::delete('salary-components/{salaryComponent}', [SalaryComponentController::class, 'destroy'])->name('salary-components.destroy')->defaults('permission_name', 'salary-components.index');
+	Route::get('employee-salaries', [EmployeeSalaryController::class, 'index'])->name('employee-salaries.index');
+	Route::post('employee-salaries', [EmployeeSalaryController::class, 'store'])->name('employee-salaries.store')->defaults('permission_name', 'employee-salaries.index');
+	Route::get('employee-salaries/{employee}/calculation', [EmployeeSalaryController::class, 'calculation'])->name('employee-salaries.calculation')->defaults('permission_name', 'employee-salaries.index');
+	Route::patch('employee-salaries/{employee}/status', [EmployeeSalaryController::class, 'toggleStatus'])->name('employee-salaries.status')->defaults('permission_name', 'employee-salaries.index');
+	Route::delete('employee-salaries/{employee}', [EmployeeSalaryController::class, 'destroy'])->name('employee-salaries.destroy')->defaults('permission_name', 'employee-salaries.index');
+	Route::get('payroll-runs', [PayrollRunController::class, 'index'])->name('payroll-runs.index')->defaults('permission_name', 'payroll-runs.index');
+	Route::post('payroll-runs', [PayrollRunController::class, 'store'])->name('payroll-runs.store')->defaults('permission_name', 'payroll-runs.index');
+	Route::get('payroll-runs/export', [PayrollRunController::class, 'export'])->name('payroll-runs.export')->defaults('permission_name', 'payroll-runs.index');
+	Route::get('payroll-runs/import-template', [PayrollRunController::class, 'template'])->name('payroll-runs.template')->defaults('permission_name', 'payroll-runs.index');
+	Route::post('payroll-runs/import', [PayrollRunController::class, 'import'])->name('payroll-runs.import')->defaults('permission_name', 'payroll-runs.index');
+	Route::get('payroll-runs/{payrollRun}', [PayrollRunController::class, 'show'])->name('payroll-runs.show')->defaults('permission_name', 'payroll-runs.index');
+	Route::post('payroll-runs/{payrollRun}/process', [PayrollRunController::class, 'process'])->name('payroll-runs.process')->defaults('permission_name', 'payroll-runs.index');
+	Route::post('payroll-runs/{payrollRun}/payslips', [PayrollRunController::class, 'generatePayslips'])->name('payroll-runs.payslips.generate')->defaults('permission_name', 'payroll-runs.index');
+	Route::patch('payroll-runs/{payrollRun}/cancel', [PayrollRunController::class, 'cancel'])->name('payroll-runs.cancel')->defaults('permission_name', 'payroll-runs.index');
+	Route::get('payslips', [PayslipController::class, 'index'])->name('payslips.index')->defaults('permission_name', 'payslips.index');
+	Route::get('payslips/{payslip}', [PayslipController::class, 'show'])->name('payslips.show')->defaults('permission_name', 'payslips.index');
+	Route::post('payslips/{payslip}/download', [PayslipController::class, 'download'])->name('payslips.download')->defaults('permission_name', 'payslips.index');
 
 	Route::get('awards', [AwardController::class, 'index'])->name('awards')->middleware(['check-permission']);
 	Route::post('awards', [AwardController::class, 'store'])->name('awards.store');

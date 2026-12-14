@@ -852,3 +852,27 @@ body.swal2-height-auto {
 .h-18px{
     height:18px;
 }
+
+#kt_content .card .table tbody td {
+    color: #1b1b1b;
+    font-size: 15px;
+}
+
+#kt_content .card .table tbody td.text-muted {
+    color: #111 !important;
+}
+
+#kt_content .card .table thead th {
+    color: #111 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+#kt_content .card .btn:not(.btn-success):not(.btn-primary):not(.btn-danger):not(.btn-warning):not(.btn-info) {
+    color: #111 !important;
+}
+
+#kt_content .card .btn:not(.btn-success):not(.btn-primary):not(.btn-danger):not(.btn-warning):not(.btn-info) i,
+#kt_content .card .btn:not(.btn-success):not(.btn-primary):not(.btn-danger):not(.btn-warning):not(.btn-info) .bi {
+    color: #111 !important;
+}

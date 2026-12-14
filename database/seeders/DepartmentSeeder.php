@@ -13,6 +13,7 @@ class DepartmentSeeder extends Seeder
      *
      * @return void
      */
+    
     public function run(): void
     {
         $departments = [

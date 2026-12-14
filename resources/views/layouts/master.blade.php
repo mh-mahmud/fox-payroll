@@ -273,6 +273,7 @@
 									$currentOrganizationType = request()->route('type');
 									$isOrganizationMenu = $menuName === 'organizationstructure';
 									$isEmployeeMenu = in_array($menuName, ['employee', 'employees', 'employeemanagement', 'employeesmanagement'], true);
+									$isPayrollMenu = $menuName === 'payrollmanagement';
 									$isEmployeeLifecycleMenu = $menuName === 'employeelifecycle';
 									$isPerformanceMenu = $menuName === 'performancemanagement';
 									$hasCurrentChild = collect((array) $submenu)->keys()->contains(function ($routeName) {
@@ -280,7 +281,7 @@
 									});
 									$menuIsOpen = $hasCurrentChild || ($isEmployeeMenu && request()->routeIs('organization-chart')) || ($isOrganizationMenu && (request()->routeIs('organization.*') || request()->routeIs('branches', 'departments', 'designations', 'shifts', 'attendance-policies', 'document-types', 'holidays', 'weekend-setups.*', 'announcements', 'award-types'))) || ($isEmployeeLifecycleMenu && request()->routeIs('awards*', 'promotion-*', 'transfers-*', 'warnings-*', 'resignations-*', 'termination-types-*', 'terminations-*', 'complaint-types-*', 'complaints-*', 'trips-*')) || ($isPerformanceMenu && request()->routeIs('review-cycles-*', 'employee-reviews-*', 'employee-goals-*', 'goal-types-*', 'indicator-categories-*', 'indicators-*'));
 								@endphp
-								@if(in_array($menuName, $blacklist))
+								@if($isPayrollMenu || in_array($menuName, $blacklist))
 									@continue
 								@endif
 								@if($menuName === 'attendance')
@@ -393,6 +394,29 @@
 							</div>
 							@endforeach
 
+							@endif
+
+							@if($canSeeRoute('salary-components.index') || $canSeeRoute('employee-salaries.index') || $canSeeRoute('payslips.index') || $canSeeRoute('payroll-runs.index'))
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('salary-components.*', 'employee-salaries.*', 'payslips.*', 'payroll-runs.*') ? 'here show' : '' }}">
+								<span class="menu-link">
+									<span class="menu-icon"><span class="svg-icon svg-icon-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></span>
+									<span class="menu-title">Payroll Management</span><span class="menu-arrow"></span>
+								</span>
+								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									@if($canSeeRoute('payslips.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('payslips.*') ? 'active' : '' }}" href="{{ route('payslips.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Payslips</span></a></div>
+									@endif
+									@if($canSeeRoute('payroll-runs.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('payroll-runs.*') ? 'active' : '' }}" href="{{ route('payroll-runs.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Payroll Runs</span></a></div>
+									@endif
+									@if($canSeeRoute('employee-salaries.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('employee-salaries.*') ? 'active' : '' }}" href="{{ route('employee-salaries.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Employee Salaries</span></a></div>
+									@endif
+									@if($canSeeRoute('salary-components.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('salary-components.*') ? 'active' : '' }}" href="{{ route('salary-components.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Salary Components</span></a></div>
+									@endif
+								</div>
+							</div>
 							@endif
 
 							<!-- Attendance Menu (Timesheet intentionally excluded) -->

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Employee extends Authenticatable
@@ -34,4 +35,5 @@ class Employee extends Authenticatable
     public function branchRecord(): BelongsTo{return $this->belongsTo(Branch::class, 'branch_id');}
     public function departmentRecord(): BelongsTo{return $this->belongsTo(Department::class, 'department_id');}
     public function designationRecord(): BelongsTo{return $this->belongsTo(Designation::class, 'designation_id');}
+    public function salaryProfile(): HasOne{return $this->hasOne(EmployeeSalary::class);}
 }
