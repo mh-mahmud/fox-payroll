@@ -61,6 +61,11 @@ class AttendanceDevice extends Model
         return $this->hasMany(DeviceSyncLog::class);
     }
 
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
+
     public function latestSyncLog(): HasOne
     {
         return $this->hasOne(DeviceSyncLog::class, 'attendance_device_id')

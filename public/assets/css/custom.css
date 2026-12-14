@@ -223,7 +223,7 @@ body#kt_body,
 
 .hrm-sidebar .menu .menu-item .menu-section {
     color: #77869a !important;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.035em;
     text-transform: none !important;
@@ -240,7 +240,7 @@ body#kt_body,
 
 .hrm-sidebar .menu .menu-item .menu-link .menu-title {
     color: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     line-height: 1.35;
 }
@@ -314,7 +314,7 @@ body#kt_body,
 }
 
 .hrm-sidebar .menu .menu-sub .menu-title {
-    font-size: 12px !important;
+    font-size: 13px !important;
 }
 
 .hrm-sidebar .menu .menu-item.hrm-search-expanded > .menu-sub {

@@ -1,32 +1,37 @@
 @extends('layouts.master')
 
 @section('content')
+<style>
+    .leave-balances-panel { font-size: calc(1rem + 2px); }
+    .leave-balances-panel .fs-3 { font-size: calc(1.26rem + 0.12vw + 2px) !important; }
+    .leave-balances-panel .fs-5 { font-size: calc(1.15rem + 2px) !important; }
+    .leave-balances-panel .fs-6 { font-size: calc(1.075rem + 2px) !important; }
+    .leave-balances-panel .fs-7 { font-size: calc(0.95rem + 2px) !important; }
+    .leave-balances-panel .fs-8 { font-size: calc(0.85rem + 2px) !important; }
+    .leave-balances-panel .form-control-sm,
+    .leave-balances-panel .form-select-sm,
+    .leave-balances-panel .btn-sm { font-size: calc(0.925rem + 2px); }
+    .leave-balances-panel .page-link { font-size: calc(1rem + 2px); }
+</style>
+<div class="leave-balances-panel">
 <div class="toolbar py-2" id="kt_toolbar">
     <div class="container-fluid d-flex flex-stack flex-wrap">
-        <div class="d-flex align-items-center gap-2">
-            <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-1">
-                <li class="breadcrumb-item text-muted">
-                    <a href="{{ route('dashboard') }}" class="text-muted text-hover-primary">Dashboard</a>
-                </li>
-                <li class="breadcrumb-item">
-                    <span class="bullet bg-gray-200 w-5px h-2px"></span>
-                </li>
-                <li class="breadcrumb-item text-muted">Leave Management</li>
-                <li class="breadcrumb-item">
-                    <span class="bullet bg-gray-200 w-5px h-2px"></span>
-                </li>
-                <li class="breadcrumb-item text-dark">Leave Balances</li>
-            </ul>
-        </div>
+        <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-1">
+            <li class="breadcrumb-item text-muted">
+                <a href="{{ route('dashboard') }}" class="text-muted text-hover-primary">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item"><span class="bullet bg-gray-200 w-5px h-2px"></span></li>
+            <li class="breadcrumb-item text-muted">Leave Management</li>
+            <li class="breadcrumb-item"><span class="bullet bg-gray-200 w-5px h-2px"></span></li>
+            <li class="breadcrumb-item text-dark">Leave Balances</li>
+        </ul>
     </div>
 </div>
 
 <div class="container-fluid py-3">
     @if(session('success'))
         <div class="alert alert-success d-flex align-items-center p-4 mb-4">
-            <div class="d-flex flex-column">
-                <span>{{ session('success') }}</span>
-            </div>
+            <span>{{ session('success') }}</span>
         </div>
     @endif
 
@@ -40,87 +45,98 @@
             <form action="{{ route('leave-balances-sync') }}" method="POST" class="d-inline">
                 @csrf
                 <input type="hidden" name="year" value="{{ $year }}">
-                <button type="submit" class="btn btn-sm btn-outline btn-outline-success btn-active-light-success fw-bold d-flex align-items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-arrow-repeat" viewBox="0 0 16 16">
-                        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-5.34 3h-3.932a.25.25 0 0 1-.192-.41l1.966-2.36a.25.25 0 0 1 .384 0l1.966 2.36a.25.25 0 0 1-.192.41z"/>
-                        <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
-                    </svg>
-                    Re-sync {{ $year }}
+                <button type="submit" class="btn btn-sm btn-outline btn-outline-success btn-active-light-success fw-bold">
+                    <i class="bi bi-arrow-repeat me-1"></i> Re-sync {{ $year }}
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Filter Card -->
+    <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center py-3 mb-6" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span>Note: If you add a new Employee, Leave Type, or Leave Policy, you must click the Sync Balances or Re-sync button to apply the changes for the current year.</span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
     <div class="card card-flush mb-6">
         <div class="card-body py-4">
             <form method="GET" action="{{ route('leave-balances') }}" class="row g-3 align-items-center">
-                <div class="col-md-4">
+                <div class="col-12 col-lg-3">
                     <div class="position-relative">
-                        <span class="position-absolute top-50 translate-middle-y ms-3">
-                            <i class="bi bi-search fs-4 text-muted"></i>
-                        </span>
-                        <input type="text" name="search" class="form-control form-control-solid ps-10 form-control-sm" placeholder="Search..." value="{{ request('search') }}">
+                        <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                        <input type="search" name="search" class="form-control form-control-solid form-control-sm ps-10" placeholder="Search..." value="{{ request('search') }}">
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-6 col-lg-2">
                     <select name="employee_id" class="form-select form-select-solid form-select-sm">
                         <option value="">All Employees</option>
-                        @foreach($allEmployees as $emp)
-                            <option value="{{ $emp->id }}" {{ request('employee_id') == $emp->id ? 'selected' : '' }}>{{ $emp->name }}</option>
+                        @foreach($allEmployees as $employee)
+                            <option value="{{ $employee->id }}" @selected(request('employee_id') == $employee->id)>{{ $employee->name }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-lg-2">
+                    <select name="department_id" class="form-select form-select-solid form-select-sm">
+                        <option value="">All Departments</option>
+                        @foreach($departments as $department)
+                            <option value="{{ $department->id }}" @selected(request('department_id') == $department->id)>{{ $department->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <select name="designation_id" class="form-select form-select-solid form-select-sm">
+                        <option value="">All Designations</option>
+                        @foreach($designations as $designation)
+                            <option value="{{ $designation->id }}" @selected(request('designation_id') == $designation->id)>{{ $designation->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-lg-1">
                     <select name="year" class="form-select form-select-solid form-select-sm">
-                        @foreach($years as $y)
-                            <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
+                        @foreach($years as $availableYear)
+                            <option value="{{ $availableYear }}" @selected($year === $availableYear)>{{ $availableYear }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-secondary btn-sm fw-bold">Filters</button>
+                <div class="col-12 col-lg-2">
+                    <button type="submit" class="btn btn-light btn-sm fw-bold">
+                        <i class="bi bi-funnel me-1"></i> Filters
+                    </button>
                 </div>
             </form>
-
-            <div class="mt-3 fs-8 text-muted d-flex gap-4">
+            <div class="mt-3 fs-8 text-muted d-flex flex-wrap gap-4">
                 <span class="badge badge-light-secondary px-3 py-2">Year: {{ $year }}</span>
-                <span class="py-1">Last synced: {{ now()->toDateString() }} 06:00</span>
+                <span class="py-1">Last synced: {{ $lastSynced ? \Illuminate\Support\Carbon::parse($lastSynced)->format('Y-m-d H:i') : 'Never' }}</span>
             </div>
         </div>
     </div>
 
-    <!-- Grid Layout of Employee Cards -->
     <div class="row g-6">
-        @forelse($employees as $emp)
+        @forelse($employees as $employee)
             <div class="col-md-4">
                 <div class="card card-flush h-100">
-                    <!-- Card Header / Employee profile -->
                     <div class="card-header pt-5">
                         <div class="d-flex align-items-center">
-                            <!-- Avatar -->
                             <div class="symbol symbol-45px symbol-circle me-3">
-                                @if($emp->profile_image)
-                                    <img src="{{ asset('storage/' . $emp->profile_image) }}" alt="avatar" />
+                                @if($employee->profile_image)
+                                    <img src="{{ asset('storage/' . $employee->profile_image) }}" alt="{{ $employee->name }}">
                                 @else
                                     <div class="symbol-label fs-5 fw-semibold bg-light-success text-success">
-                                        {{ strtoupper(substr($emp->name, 0, 1)) }}
+                                        {{ strtoupper(substr($employee->name, 0, 1)) }}
                                     </div>
                                 @endif
                             </div>
                             <div class="d-flex flex-column">
-                                <span class="text-gray-800 fw-bold fs-6">{{ $emp->name }}</span>
-                                <span class="text-muted fs-8">{{ $emp->employee_code }}</span>
+                                <span class="text-gray-800 fw-bold fs-6">{{ $employee->name }}</span>
+                                <span class="text-muted fs-8">{{ $employee->employee_code }}</span>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Card Body / Balances Table -->
                     <div class="card-body pt-3">
                         <div class="table-responsive">
                             <table class="table align-middle table-row-dashed fs-7 gy-3 mb-0">
                                 <thead>
-                                    <tr class="text-start text-gray-400 fw-bold fs-8 text-uppercase gs-0">
+                                    <tr class="text-gray-500 fw-bold fs-8 text-uppercase">
                                         <th>Leave Type</th>
                                         <th class="text-center">Total</th>
                                         <th class="text-center">Used</th>
@@ -129,23 +145,13 @@
                                     </tr>
                                 </thead>
                                 <tbody class="fw-semibold text-gray-600">
-                                    @php
-                                        $empBalancesList = $formattedBalances[$emp->id] ?? [];
-                                    @endphp
-                                    @foreach($empBalancesList as $bal)
+                                    @foreach($formattedBalances[$employee->id] ?? [] as $balance)
                                         <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <span class="w-6px h-6px rounded-circle me-2 d-inline-block" style="background-color: {{ $bal->leaveType?->color ?? '#CCCCCC' }}"></span>
-                                                    <span class="text-gray-800">{{ $bal->leaveType?->name }}</span>
-                                                </div>
-                                            </td>
-                                            <td class="text-center text-gray-800">{{ $bal->total_days }}</td>
-                                            <td class="text-center text-danger">{{ $bal->used_days }}</td>
-                                            <td class="text-center text-success fw-bold">{{ $bal->available_days }}</td>
-                                            <td>
-                                                <i class="bi bi-info-circle text-muted cursor-pointer" data-bs-toggle="tooltip" title="Leave type rules apply."></i>
-                                            </td>
+                                            <td class="text-gray-800">{{ $balance->leaveType?->name }}</td>
+                                            <td class="text-center">{{ $balance->total_days }}</td>
+                                            <td class="text-center text-danger">{{ $balance->used_days }}</td>
+                                            <td class="text-center text-success fw-bold">{{ $balance->available_days }}</td>
+                                            <td><i class="bi bi-info-circle text-muted" title="Leave type rules apply."></i></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -161,10 +167,21 @@
         @endforelse
     </div>
 
-    @if($employees->hasPages())
-        <div class="mt-5">
-            {{ $employees->links() }}
+    <div class="card card-flush mt-5">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3 py-4">
+            <span class="text-muted fs-7">
+                Showing {{ $employees->firstItem() ?? 0 }} to {{ $employees->lastItem() ?? 0 }} of {{ $employees->total() }} results
+            </span>
+            <div class="d-flex align-items-center flex-wrap gap-3 ms-auto">
+                <span class="text-muted fs-8">30 per page</span>
+                @if($employees->hasPages())
+                    <div class="leave-balance-pagination">
+                        {{ $employees->onEachSide(1)->links('pagination::bootstrap-4') }}
+                    </div>
+                @endif
+            </div>
         </div>
-    @endif
+    </div>
+</div>
 </div>
 @endsection

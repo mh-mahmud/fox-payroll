@@ -1,0 +1,668 @@
+.biometric-attendance-page {
+    box-sizing: border-box;
+    min-height: calc(100vh - 130px);
+    padding: 8px 12px 12px;
+    color: #34445a;
+    background: #f7f9fc;
+}
+
+.biometric-attendance-page *,
+.biometric-attendance-page *::before,
+.biometric-attendance-page *::after {
+    box-sizing: border-box;
+}
+
+.biometric-page-heading {
+    margin-bottom: 10px;
+}
+
+.biometric-page-heading h1 {
+    margin: 0;
+    color: #172435;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.biometric-page-heading p {
+    margin: 2px 0 0;
+    color: #77869a;
+    font-size: 13px;
+}
+
+.biometric-demo-notice {
+    margin-bottom: 8px;
+    padding: 6px 9px;
+    border: 1px solid #f1dba8;
+    border-radius: 6px;
+    color: #76591a;
+    background: #fff9e9;
+    font-size: 12px;
+}
+
+.biometric-calendar-card,
+.biometric-filter-panel,
+.biometric-table-card {
+    border: 1px solid #e1e6ec;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(25 42 70 / 5%);
+}
+
+.biometric-calendar-card {
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.biometric-calendar-toolbar {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.biometric-calendar-toolbar > a,
+.biometric-week-arrow {
+    display: inline-flex;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e0e5eb;
+    border-radius: 6px;
+    color: #738196;
+    background: #fff;
+    text-decoration: none;
+}
+
+.biometric-calendar-toolbar > a:hover,
+.biometric-week-arrow:hover {
+    color: #398658;
+    border-color: #b6d8c2;
+}
+
+.biometric-calendar-toolbar svg,
+.biometric-week-arrow svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.biometric-calendar-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #8793a2;
+    font-size: 12px;
+}
+
+.biometric-calendar-summary strong {
+    color: #35465b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.biometric-record-count {
+    padding: 2px 5px;
+    border-radius: 8px;
+    color: #3a9860;
+    background: #eaf7ee;
+    font-size: 11px;
+}
+
+.biometric-week-strip {
+    display: grid;
+    min-height: 52px;
+    grid-template-columns: 24px repeat(7, minmax(0, 1fr)) 24px;
+}
+
+.biometric-week-arrow {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    border-right: 1px solid #edf0f3;
+}
+
+.biometric-week-arrow:last-child {
+    border-right: 0;
+    border-left: 1px solid #edf0f3;
+}
+
+.biometric-week-day {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-right: 1px solid #edf0f3;
+    color: #526277;
+    text-decoration: none;
+}
+
+.biometric-week-day span {
+    color: #8995a5;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.biometric-week-day strong {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border-radius: 50%;
+    color: #35465b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.biometric-week-day:hover {
+    background: #f5faf6;
+}
+
+.biometric-week-day.is-selected {
+    color: #fff;
+    background: #59b77d;
+}
+
+.biometric-week-day.is-selected span,
+.biometric-week-day.is-selected strong {
+    color: #fff;
+}
+
+.biometric-week-day.is-selected strong {
+    background: rgb(255 255 255 / 20%);
+}
+
+.biometric-week-day > i {
+    position: absolute;
+    bottom: 3px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #4a9b69;
+}
+
+.biometric-week-day.is-selected > i {
+    background: #fff;
+}
+
+.biometric-filter-panel {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+}
+
+.biometric-search-field {
+    display: flex;
+    width: 174px;
+    height: 32px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 7px;
+    border: 1px solid #e0e5eb;
+    border-radius: 6px;
+    color: #8c98a7;
+}
+
+.biometric-search-field svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+}
+
+.biometric-search-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    color: #34445a;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+}
+
+.biometric-filter-panel > select {
+    width: 112px;
+    height: 32px;
+    padding: 0 22px 0 8px;
+    border: 1px solid #e0e5eb;
+    border-radius: 6px;
+    color: #34445a;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+}
+
+.biometric-filter-button {
+    display: inline-flex;
+    height: 31px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 0 8px;
+    border: 1px solid #e0e5eb;
+    border-radius: 6px;
+    color: #34445a;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(25 42 70 / 5%);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.biometric-filter-button svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.biometric-table-card {
+    overflow: hidden;
+}
+
+.biometric-table-scroll {
+    overflow-x: auto;
+}
+
+.biometric-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #34445a;
+    font-size: 13px;
+}
+
+.biometric-table th,
+.biometric-table td {
+    height: 52px;
+    padding: 4px 8px;
+    border-bottom: 1px solid #e9edf1;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.biometric-table thead th {
+    height: 38px;
+    color: #66758a;
+    background: #f0f1f3;
+    font-weight: 600;
+}
+
+.biometric-table .biometric-number-column {
+    width: 34px;
+    padding-left: 10px;
+}
+
+.biometric-table .biometric-punch-column {
+    width: 42%;
+}
+
+.biometric-table .biometric-actions-column {
+    width: 65px;
+    text-align: center;
+}
+
+.biometric-row-number {
+    color: #26364a;
+    font-size: 14px;
+}
+
+.biometric-employee {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.biometric-employee img,
+.biometric-avatar-fallback {
+    display: inline-flex;
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.biometric-avatar-fallback {
+    color: #347b59;
+    background: #eaf5ee;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.biometric-employee > span:last-child {
+    display: block;
+    min-width: 0;
+}
+
+.biometric-employee strong,
+.biometric-employee small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.biometric-employee strong {
+    color: #25354a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.biometric-employee small {
+    margin-top: 2px;
+    color: #8a96a5;
+    font-size: 11px;
+}
+
+.biometric-designation {
+    color: #2f3e52;
+    font-size: 13px;
+}
+
+.biometric-punch-track {
+    display: flex;
+    width: min(100%, 220px);
+    align-items: center;
+    gap: 4px;
+    color: #526277;
+    font-size: 13px;
+}
+
+.biometric-punch-track time {
+    font-variant-numeric: tabular-nums;
+}
+
+.biometric-punch-dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+}
+
+.biometric-punch-dot--in {
+    background: #5dbd69;
+}
+
+.biometric-punch-dot--out {
+    background: #ef4b48;
+}
+
+.biometric-punch-line {
+    position: relative;
+    display: flex;
+    min-width: 25px;
+    flex: 1;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 1px;
+    background: #cbd2dc;
+}
+
+.biometric-punch-line i {
+    width: 4px;
+    height: 4px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: #8b97a7;
+}
+
+.biometric-punch-count {
+    padding: 1px 4px;
+    border-radius: 7px;
+    color: #68778b;
+    background: #eff1f4;
+    font-size: 10px;
+}
+
+.biometric-row-actions {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+}
+
+.biometric-icon-button {
+    display: inline-flex;
+    width: 16px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    color: #728198;
+    background: transparent;
+    cursor: pointer;
+}
+
+.biometric-icon-button:hover:not(:disabled) {
+    color: #338754;
+}
+
+.biometric-icon-button:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+.biometric-icon-button svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.biometric-empty-state {
+    padding: 28px 10px;
+    color: #77869a;
+    text-align: center;
+}
+
+.biometric-table-footer {
+    display: flex;
+    min-height: 39px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 9px;
+    color: #738196;
+    font-size: 13px;
+}
+
+.biometric-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.biometric-per-page {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.biometric-per-page select {
+    width: 43px;
+    height: 30px;
+    padding: 0 4px;
+    border: 1px solid #e0e5eb;
+    border-radius: 5px;
+    color: #34445a;
+    background: #fff;
+    font: inherit;
+}
+
+.biometric-table-footer nav,
+.biometric-table-footer .pagination {
+    margin: 0;
+}
+
+.biometric-table-footer .pagination {
+    gap: 3px;
+}
+
+.biometric-table-footer .page-link {
+    min-width: 23px;
+    padding: 3px 6px;
+    border: 1px solid #e2e7ed;
+    border-radius: 5px;
+    color: #53647a;
+    background: #fff;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.biometric-table-footer .page-item.active .page-link {
+    border-color: #59b77d;
+    color: #fff;
+    background: #59b77d;
+}
+
+.biometric-table-footer .page-item.disabled .page-link {
+    color: #a5afbc;
+    background: #fbfcfd;
+}
+
+.biometric-details-dialog {
+    max-width: 330px;
+}
+
+.biometric-details-modal {
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+}
+
+.biometric-details-header,
+.biometric-details-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e8ebef;
+}
+
+.biometric-details-header h2 {
+    margin: 0;
+    color: #253348;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.biometric-details-close {
+    padding: 0;
+    border: 0;
+    color: #77869a;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.biometric-details-body {
+    display: grid;
+    gap: 9px;
+    padding: 14px;
+    font-size: 14px;
+}
+
+.biometric-details-body > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.biometric-details-body span {
+    color: #8491a2;
+}
+
+.biometric-details-body strong {
+    color: #34445a;
+    font-weight: 600;
+    text-align: right;
+}
+
+.biometric-details-footer {
+    justify-content: flex-end;
+    border-top: 1px solid #e8ebef;
+    border-bottom: 0;
+}
+
+.biometric-details-footer button {
+    padding: 5px 10px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    color: #53647a;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+}
+
+@media (max-width: 767.98px) {
+    .biometric-attendance-page {
+        padding: 8px;
+    }
+
+    .biometric-filter-panel {
+        flex-wrap: wrap;
+    }
+
+    .biometric-search-field {
+        flex: 1 1 170px;
+    }
+
+    .biometric-filter-panel > select {
+        flex: 1 1 120px;
+    }
+
+    .biometric-filter-button {
+        margin-left: auto;
+    }
+
+    .biometric-calendar-summary {
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .biometric-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .biometric-pagination-controls {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+}

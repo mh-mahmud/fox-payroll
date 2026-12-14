@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Employee extends Authenticatable
 {
@@ -24,7 +25,13 @@ class Employee extends Authenticatable
         'date_of_birth' => 'date',
         'base_salary' => 'decimal:2',
         'login_status' => 'boolean',
+        'reports_to' => 'integer',
     ];
     public function documents(){return $this->hasMany(EmployeeDocument::class);}
     public function weekendSetup(): BelongsTo{return $this->belongsTo(WeekendSetup::class);}
+    public function reportsTo(): BelongsTo{return $this->belongsTo(self::class, 'reports_to');}
+    public function directReports(): HasMany{return $this->hasMany(self::class, 'reports_to');}
+    public function branchRecord(): BelongsTo{return $this->belongsTo(Branch::class, 'branch_id');}
+    public function departmentRecord(): BelongsTo{return $this->belongsTo(Department::class, 'department_id');}
+    public function designationRecord(): BelongsTo{return $this->belongsTo(Designation::class, 'designation_id');}
 }

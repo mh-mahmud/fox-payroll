@@ -9,6 +9,7 @@ use App\Models\Employee;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class LeaveApplicationController extends Controller
 {
@@ -103,33 +104,40 @@ class LeaveApplicationController extends Controller
 
     public function approve(LeaveApplication $leaveApplication)
     {
-        if ($leaveApplication->status === 'Approved') {
-            return back()->with('info', 'This application is already approved.');
-        }
+        return DB::transaction(function () use ($leaveApplication) {
+            $leaveApplication = LeaveApplication::query()
+                ->lockForUpdate()
+                ->findOrFail($leaveApplication->getKey());
 
-        $year = Carbon::parse($leaveApplication->start_date)->year;
+            if ($leaveApplication->status === 'Approved') {
+                return back()->with('info', 'This application is already approved.');
+            }
 
-        // Initialize or update leave balance
-        $balance = LeaveBalance::firstOrCreate(
-            [
-                'employee_id' => $leaveApplication->employee_id,
-                'leave_type_id' => $leaveApplication->leave_type_id,
-                'year' => $year
-            ],
-            [
-                'total_days' => $leaveApplication->leaveType?->max_days ?? 0,
-                'used_days' => 0,
-                'available_days' => $leaveApplication->leaveType?->max_days ?? 0
-            ]
-        );
+            $year = Carbon::parse($leaveApplication->start_date)->year;
+            $totalDays = $leaveApplication->leaveType?->max_days ?? 0;
+            $balance = LeaveBalance::firstOrCreate(
+                [
+                    'employee_id' => $leaveApplication->employee_id,
+                    'leave_type_id' => $leaveApplication->leave_type_id,
+                    'year' => $year,
+                ],
+                [
+                    'total_days' => $totalDays,
+                    'used_days' => 0,
+                    'available_days' => $totalDays,
+                ]
+            );
+            $balance = LeaveBalance::query()
+                ->lockForUpdate()
+                ->findOrFail($balance->getKey());
 
-        $balance->used_days += $leaveApplication->days_count;
-        $balance->available_days = $balance->total_days - $balance->used_days;
-        $balance->save();
+            $leaveApplication->update(['status' => 'Approved']);
+            $balance->used_days += $leaveApplication->days_count;
+            $balance->available_days = max(0, $balance->total_days - $balance->used_days);
+            $balance->save();
 
-        $leaveApplication->update(['status' => 'Approved']);
-
-        return back()->with('success', 'Leave application approved successfully.');
+            return back()->with('success', 'Leave application approved successfully.');
+        });
     }
 
     public function reject(LeaveApplication $leaveApplication)

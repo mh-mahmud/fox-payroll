@@ -34,6 +34,7 @@ class EmployeeController extends Controller
     {
         return view('employees.form', [
             'employee' => new Employee(['employee_code' => $this->nextCode()]),
+            'reportingManagers' => $this->reportingManagers(),
             'customFields' => $this->customFields(),
             'customValues' => [],
         ] + $this->lookups());
@@ -61,6 +62,7 @@ class EmployeeController extends Controller
 
         return view('employees.form', [
             'employee' => $employee,
+            'reportingManagers' => $this->reportingManagers($employee),
             'customFields' => $this->customFields(),
             'customValues' => $this->customValues($employee),
         ] + $this->lookups($employee));
@@ -147,6 +149,14 @@ class EmployeeController extends Controller
         return ['branches' => DB::table('branches')->where('status', 1)->select('id', 'branch_name as name')->get(), 'departments' => DB::table('departments')->where('status', 1)->get(), 'designations' => DB::table('designations')->where('status', 1)->get(), 'shifts' => $shifts->get(), 'policies' => DB::table('attendance_policies')->where('status', 'active')->get(), 'weekendSetups' => $weekendSetups->orderBy('title')->get(), 'documentTypes' => DB::table('document_types')->where('status', 1)->get()];
     }
 
+    private function reportingManagers(?Employee $employee = null)
+    {
+        return Employee::query()
+            ->where('id', '<>', $employee?->id ?? 0)
+            ->orderBy('name')
+            ->get(['id', 'name', 'employee_code', 'department_id']);
+    }
+
     private function customFields()
     {
         return DB::table('employee_custom_attributes')
@@ -210,6 +220,7 @@ class EmployeeController extends Controller
             'branch_id',
             'department_id',
             'designation_id',
+            'reports_to',
             'shift_id',
             'attendance_policy_id',
             'weekend_setup_id',
@@ -258,12 +269,13 @@ class EmployeeController extends Controller
             'marital_status' => ['nullable', Rule::in(['Single', 'Married', 'Divorced', 'Widowed'])],
             'email' => ['nullable', 'string', 'email:rfc', 'max:191', Rule::unique('employees', 'email')->ignore($e?->id)],
             'password' => ['nullable', 'string', 'min:6', 'max:72'],
-            'phone' => ['required', 'string', 'max:16', 'regex:/^\+?[0-9]{10,15}$/'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:\+?1[\s.-]?)?(?:\([2-9][0-9]{2}\)|[2-9][0-9]{2})[\s.-]?[2-9][0-9]{2}[\s.-]?[0-9]{4}$/'],
             'date_of_birth' => ['required', 'date', 'before:today'], 'gender' => ['required', Rule::in(['Male', 'Female', 'Other'])],
             'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'branch_id' => ['nullable', Rule::exists('branches', 'id')->where('status', 1)],
             'department_id' => ['nullable', Rule::exists('departments', 'id')->where('status', 1)],
             'designation_id' => ['nullable', Rule::exists('designations', 'id')->where('status', 1)],
+            'reports_to' => ['nullable', 'integer', Rule::exists('employees', 'id'), Rule::notIn($e ? [$e->id] : [])],
             'shift_id' => ['nullable', $shiftRule],
             'attendance_policy_id' => ['nullable', Rule::exists('attendance_policies', 'id')->where('status', 'active')],
             'weekend_setup_id' => ['nullable', $weekendSetupRule],
@@ -274,7 +286,7 @@ class EmployeeController extends Controller
             'city' => ['nullable', 'string', 'max:100'], 'state' => ['nullable', 'string', 'max:100'], 'country' => ['nullable', 'string', 'max:100'],
             'postal_code' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9 -]+$/'],
             'emergency_contact_name' => ['nullable', 'string', 'max:191'], 'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:16', 'regex:/^\+?[0-9]{10,15}$/'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:20', 'regex:/^(?:\+?1[\s.-]?)?(?:\([2-9][0-9]{2}\)|[2-9][0-9]{2})[\s.-]?[2-9][0-9]{2}[\s.-]?[0-9]{4}$/'],
             'bank_name' => ['nullable', 'string', 'max:191'], 'account_holder_name' => ['nullable', 'string', 'max:191'],
             'account_number' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9 -]+$/'], 'bank_identifier_code' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9-]+$/'],
             'bank_branch' => ['nullable', 'string', 'max:191'], 'tax_id' => ['nullable', 'string', 'max:100'], 'base_salary' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
@@ -304,7 +316,7 @@ class EmployeeController extends Controller
             'first_name.regex' => 'First Name may contain letters, spaces, apostrophes, dots and hyphens only.',
             'middle_name.regex' => 'Middle Name may contain letters, spaces, apostrophes, dots and hyphens only.',
             'last_name.regex' => 'Last Name may contain letters, spaces, apostrophes, dots and hyphens only.',
-            'phone.regex' => 'Enter a valid phone number.', 'emergency_contact_phone.regex' => 'Enter a valid emergency phone number.',
+            'phone.regex' => 'Enter a valid US phone number, e.g. +1 (202) 555-0123.', 'emergency_contact_phone.regex' => 'Enter a valid US phone number, e.g. +1 (202) 555-0123.',
             'date_of_birth.before' => 'Date of Birth must be before today.', 'date_of_joining.after' => 'Joining date must be after Date of Birth.',
             'date_of_joining.before_or_equal' => 'Joining date cannot be in the future.', 'department_id.exists' => 'Select an active department belonging to the selected branch.',
             'designation_id.exists' => 'Select an active designation belonging to the selected department.', 'profile_image.max' => 'Profile image must not exceed 2MB.',
@@ -312,7 +324,18 @@ class EmployeeController extends Controller
             'document_expiry.*.after_or_equal' => 'Document expiry date cannot be in the past.',
         ];
         $validator = Validator::make($r->all(), $rules, $messages, ['biometric_code' => 'employee code', 'branch_id' => 'branch', 'department_id' => 'department', 'designation_id' => 'designation', 'date_of_birth' => 'date of birth', 'date_of_joining' => 'date of joining', 'address_line_1' => 'address line 1', 'postal_code' => 'postal code', 'bank_identifier_code' => 'BIC / SWIFT', 'base_salary' => 'base salary']);
-        $validator->after(function ($validator) use ($r) {
+        $validator->after(function ($validator) use ($r, $e) {
+            $managerId = $r->input('reports_to');
+            if ($managerId) {
+                $managerDepartmentId = Employee::query()->whereKey($managerId)->value('department_id');
+                if (! $r->input('department_id') || (int) $managerDepartmentId !== (int) $r->input('department_id')) {
+                    $validator->errors()->add('reports_to', "Select a manager from the employee's department.");
+                }
+            }
+            if ($e && $managerId && $this->managerWouldCreateCycle($e, (int) $managerId)) {
+                $validator->errors()->add('reports_to', 'An employee cannot report to one of their own direct or indirect reports.');
+            }
+
             $types = $r->input('document_type_id', []);
             $files = $r->file('document_file', []);
             $count = max(count($types), count($files));
@@ -326,6 +349,22 @@ class EmployeeController extends Controller
         });
 
         return $validator->validate();
+    }
+
+    private function managerWouldCreateCycle(Employee $employee, int $managerId): bool
+    {
+        $visited = [];
+
+        while ($managerId) {
+            if ($managerId === (int) $employee->id || isset($visited[$managerId])) {
+                return true;
+            }
+
+            $visited[$managerId] = true;
+            $managerId = (int) (Employee::whereKey($managerId)->value('reports_to') ?? 0);
+        }
+
+        return false;
     }
 
     private function prepare(Request $r, array $d, ?Employee $e = null)

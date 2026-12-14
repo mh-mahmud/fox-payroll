@@ -20,13 +20,19 @@ class EmployeeSeeder extends Seeder
         $branchIds = Branch::pluck('id')->toArray();
         $departmentIds = Department::pluck('id')->toArray();
         $designationIds = Designation::pluck('id')->toArray();
+        $managerByDepartment = [];
 
         for ($i = 0; $i < 200; $i++) {
-            Employee::factory()->create([
+            $departmentId = empty($departmentIds) ? null : $departmentIds[array_rand($departmentIds)];
+            $departmentKey = $departmentId ?? 'unassigned';
+            $employee = Employee::factory()->create([
                 'branch_id' => empty($branchIds) ? null : $branchIds[array_rand($branchIds)],
-                'department_id' => empty($departmentIds) ? null : $departmentIds[array_rand($departmentIds)],
+                'department_id' => $departmentId,
                 'designation_id' => empty($designationIds) ? null : $designationIds[array_rand($designationIds)],
+                'reports_to' => $managerByDepartment[$departmentKey] ?? null,
             ]);
+
+            $managerByDepartment[$departmentKey] ??= $employee->id;
         }
     }
 }

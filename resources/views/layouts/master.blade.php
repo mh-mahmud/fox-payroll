@@ -38,6 +38,18 @@
     <link href="{{url('/')}}/assets/css/custom.css" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/promotions.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/promotions-metronic.css') }}" rel="stylesheet" type="text/css" />
+    @if(request()->routeIs('organization-chart'))
+    <link href="{{ asset('assets/css/organization-chart.css') }}" rel="stylesheet" type="text/css" />
+    @endif
+    @if(request()->routeIs('attendance-records.*'))
+    <link href="{{ asset('assets/css/attendance-records.css') }}" rel="stylesheet" type="text/css" />
+    @endif
+    @if(request()->routeIs('biometric-attendance.*'))
+    <link href="{{ asset('assets/css/biometric-attendance.css') }}" rel="stylesheet" type="text/css" />
+    @endif
+    @if(request()->routeIs('attendance-regularizations.*'))
+    <link href="{{ asset('assets/css/attendance-regularizations.css') }}" rel="stylesheet" type="text/css" />
+    @endif
 	<script src="{{url('/')}}/assets/js/sweetalert2.min.js"></script>
 	<script src="{{url('/')}}/assets/js/jquery-3.6.0.min.js"></script>
 	<!--end::Global Stylesheets Bundle-->
@@ -260,12 +272,13 @@
 									$blacklist = ['customers', 'invoice', 'sliders', 'blog', 'brands', 'orders', 'menucategory', 'settings', 'proposal', 'leadsform', 'leadmanagement', 'campaign', 'emailmodule', 'smsmodule', 'tasks', 'products'];
 									$currentOrganizationType = request()->route('type');
 									$isOrganizationMenu = $menuName === 'organizationstructure';
+									$isEmployeeMenu = in_array($menuName, ['employee', 'employees', 'employeemanagement', 'employeesmanagement'], true);
 									$isEmployeeLifecycleMenu = $menuName === 'employeelifecycle';
 									$isPerformanceMenu = $menuName === 'performancemanagement';
 									$hasCurrentChild = collect((array) $submenu)->keys()->contains(function ($routeName) {
 										return !empty($routeName) && Route::has($routeName) && request()->routeIs($routeName);
 									});
-									$menuIsOpen = $hasCurrentChild || ($isOrganizationMenu && (request()->routeIs('organization.*') || request()->routeIs('branches', 'departments', 'designations', 'shifts', 'attendance-policies', 'document-types', 'holidays', 'weekend-setups.*', 'announcements', 'award-types'))) || ($isEmployeeLifecycleMenu && request()->routeIs('awards*', 'promotion-*', 'transfers-*', 'warnings-*', 'resignations-*', 'termination-types-*', 'terminations-*', 'complaint-types-*', 'complaints-*', 'trips-*')) || ($isPerformanceMenu && request()->routeIs('review-cycles-*', 'employee-reviews-*', 'employee-goals-*', 'goal-types-*', 'indicator-categories-*', 'indicators-*'));
+									$menuIsOpen = $hasCurrentChild || ($isEmployeeMenu && request()->routeIs('organization-chart')) || ($isOrganizationMenu && (request()->routeIs('organization.*') || request()->routeIs('branches', 'departments', 'designations', 'shifts', 'attendance-policies', 'document-types', 'holidays', 'weekend-setups.*', 'announcements', 'award-types'))) || ($isEmployeeLifecycleMenu && request()->routeIs('awards*', 'promotion-*', 'transfers-*', 'warnings-*', 'resignations-*', 'termination-types-*', 'terminations-*', 'complaint-types-*', 'complaints-*', 'trips-*')) || ($isPerformanceMenu && request()->routeIs('review-cycles-*', 'employee-reviews-*', 'employee-goals-*', 'goal-types-*', 'indicator-categories-*', 'indicators-*'));
 								@endphp
 								@if(in_array($menuName, $blacklist))
 									@continue
@@ -303,6 +316,9 @@
 									<span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									@if($isEmployeeMenu && $canSeeRoute('organization-chart'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('organization-chart') ? 'active' : '' }}" href="{{ route('organization-chart') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Organization Chart</span></a></div>
+									@endif
 									@if($isOrganizationMenu)
 									<div class="menu-item"><a class="menu-link {{ request()->routeIs('weekend-setups.*') ? 'active' : '' }}" href="{{ route('weekend-setups.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Weekend Setup</span></a></div>
 									@endif
@@ -380,15 +396,21 @@
 							@endif
 
 							<!-- Attendance Menu (Timesheet intentionally excluded) -->
-							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('attendance-policies*') ? 'here show' : '' }}">
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('attendance-records.*', 'biometric-attendance.*', 'attendance-regularizations.*', 'attendance-policies*') ? 'here show' : '' }}">
 								<span class="menu-link">
 									<span class="menu-icon"><span class="svg-icon svg-icon-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></span>
 									<span class="menu-title">Attendance</span><span class="menu-arrow"></span>
 								</span>
 								<div class="menu-sub menu-sub-accordion menu-active-bg">
-									<div class="menu-item"><a class="menu-link" href="javascript:void(0)"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Attendance Records</span></a></div>
-									<div class="menu-item"><a class="menu-link" href="javascript:void(0)"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Biometric Attendance</span></a></div>
-									<div class="menu-item"><a class="menu-link" href="javascript:void(0)"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Attendance Regularizations</span></a></div>
+									@if($canSeeRoute('attendance-records.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('attendance-records.*') ? 'active' : '' }}" href="{{ route('attendance-records.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Attendance Records</span></a></div>
+									@endif
+									@if($canSeeRoute('biometric-attendance.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('biometric-attendance.*') ? 'active' : '' }}" href="{{ route('biometric-attendance.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Biometric Attendance</span></a></div>
+									@endif
+									@if($canSeeRoute('attendance-regularizations.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('attendance-regularizations.*') ? 'active' : '' }}" href="{{ route('attendance-regularizations.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Attendance Regularizations</span></a></div>
+									@endif
 									
 
 

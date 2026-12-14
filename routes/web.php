@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AttendanceDeviceController;
+use App\Http\Controllers\AttendanceRecordController;
+use App\Http\Controllers\AttendanceRegularizationController;
+use App\Http\Controllers\BiometricAttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BloggerCategoryController;
@@ -27,6 +30,7 @@ use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\LeaveApplicationController;
 use App\Http\Controllers\LeaveBalanceController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\OrganizationChartController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\FrontController;
 use App\Http\Controllers\HomePageSettingController;
@@ -228,6 +232,15 @@ Route::group(['middleware' => ['auth', 'check-permission']], function () {
 	Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard')->withoutMiddleware(['auth', 'check-permission']);
 	Route::get('/profile', [DashboardController::class, 'profile'])->name('profile')->withoutMiddleware('check-permission');
 	Route::resource('devices', AttendanceDeviceController::class)->except(['show']);
+	Route::get('attendance-records', [AttendanceRecordController::class, 'index'])->name('attendance-records.index')->middleware(['check-permission']);
+	Route::post('attendance-records', [AttendanceRecordController::class, 'store'])->name('attendance-records.store')->middleware(['check-permission']);
+	Route::put('attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'update'])->name('attendance-records.update')->middleware(['check-permission']);
+	Route::get('biometric-attendance', [BiometricAttendanceController::class, 'index'])->name('biometric-attendance.index')->middleware(['check-permission']);
+	Route::get('attendance-regularizations', [AttendanceRegularizationController::class, 'index'])->name('attendance-regularizations.index')->middleware(['check-permission']);
+	Route::get('attendance-regularizations/attendance-records', [AttendanceRegularizationController::class, 'attendanceRecords'])->name('attendance-regularizations.attendance-records')->middleware(['check-permission']);
+	Route::post('attendance-regularizations', [AttendanceRegularizationController::class, 'store'])->name('attendance-regularizations.store')->middleware(['check-permission']);
+	Route::post('attendance-regularizations/{attendanceRegularization}/approve', [AttendanceRegularizationController::class, 'approve'])->name('attendance-regularizations.approve')->middleware(['check-permission']);
+	Route::post('attendance-regularizations/{attendanceRegularization}/reject', [AttendanceRegularizationController::class, 'reject'])->name('attendance-regularizations.reject')->middleware(['check-permission']);
 	Route::get('device-sync/status', [DeviceSyncController::class, 'status'])->name('device-sync.status');
 	Route::get('device-sync/logs', [DeviceSyncController::class, 'logs'])->name('device-sync.logs');
 
@@ -426,6 +439,7 @@ Route::group(['middleware' => ['auth', 'check-permission']], function () {
 	Route::get('employee-edit/{employee}', [EmployeeController::class, 'edit'])->name('employee-edit')->middleware(['check-permission']);
 	Route::put('employee-update/{employee}', [EmployeeController::class, 'update'])->name('employee-update');
 	Route::delete('employee-delete/{employee}', [EmployeeController::class, 'destroy'])->name('employee-delete')->middleware(['check-permission']);
+	Route::get('organization-chart', [OrganizationChartController::class, 'index'])->name('organization-chart')->middleware(['check-permission']);
 
 	// Leave Types routes
 	Route::get('leave-types', [LeaveTypeController::class, 'index'])->name('leave-types')->middleware(['check-permission']);
@@ -450,7 +464,7 @@ Route::group(['middleware' => ['auth', 'check-permission']], function () {
 
 	// Leave Balances routes
 	Route::get('leave-balances', [LeaveBalanceController::class, 'index'])->name('leave-balances')->middleware(['check-permission']);
-	Route::post('leave-balances-sync', [LeaveBalanceController::class, 'sync'])->name('leave-balances-sync');
+	Route::post('leave-balances-sync', [LeaveBalanceController::class, 'sync'])->name('leave-balances-sync')->defaults('permission_name', 'leave-balances')->middleware(['check-permission']);
 
 	Route::get('awards', [AwardController::class, 'index'])->name('awards')->middleware(['check-permission']);
 	Route::post('awards', [AwardController::class, 'store'])->name('awards.store');
