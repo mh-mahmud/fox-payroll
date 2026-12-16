@@ -274,6 +274,7 @@
 									$isOrganizationMenu = $menuName === 'organizationstructure';
 									$isEmployeeMenu = in_array($menuName, ['employee', 'employees', 'employeemanagement', 'employeesmanagement'], true);
 									$isPayrollMenu = $menuName === 'payrollmanagement';
+									$isAssetMenu = $menuName === 'assetmanagement';
 									$isEmployeeLifecycleMenu = $menuName === 'employeelifecycle';
 									$isPerformanceMenu = $menuName === 'performancemanagement';
 									$hasCurrentChild = collect((array) $submenu)->keys()->contains(function ($routeName) {
@@ -281,7 +282,7 @@
 									});
 									$menuIsOpen = $hasCurrentChild || ($isEmployeeMenu && request()->routeIs('organization-chart')) || ($isOrganizationMenu && (request()->routeIs('organization.*') || request()->routeIs('branches', 'departments', 'designations', 'shifts', 'attendance-policies', 'document-types', 'holidays', 'weekend-setups.*', 'announcements', 'award-types'))) || ($isEmployeeLifecycleMenu && request()->routeIs('awards*', 'promotion-*', 'transfers-*', 'warnings-*', 'resignations-*', 'termination-types-*', 'terminations-*', 'complaint-types-*', 'complaints-*', 'trips-*')) || ($isPerformanceMenu && request()->routeIs('review-cycles-*', 'employee-reviews-*', 'employee-goals-*', 'goal-types-*', 'indicator-categories-*', 'indicators-*'));
 								@endphp
-								@if($isPayrollMenu || in_array($menuName, $blacklist))
+								@if($isPayrollMenu || $isAssetMenu || in_array($menuName, $blacklist))
 									@continue
 								@endif
 								@if($menuName === 'attendance')
@@ -419,8 +420,31 @@
 							</div>
 							@endif
 
+							@if($canSeeRoute('assets-list') || $canSeeRoute('asset-types.index'))
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('assets.*', 'asset-types.*') ? 'here show' : '' }}">
+								<span class="menu-link">
+									<span class="menu-icon"><span class="svg-icon svg-icon-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></span></span>
+									<span class="menu-title">Asset Management</span><span class="menu-arrow"></span>
+								</span>
+								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									@if($canSeeRoute('assets-list'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('assets.dashboard') ? 'active' : '' }}" href="{{ route('assets.dashboard') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Dashboard</span></a></div>
+									@endif
+									@if($canSeeRoute('assets-list'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('assets-list', 'assets.show') ? 'active' : '' }}" href="{{ route('assets-list') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Assets</span></a></div>
+									@endif
+									@if($canSeeRoute('assets-list'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('assets.depreciation') ? 'active' : '' }}" href="{{ route('assets.depreciation') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Depreciation</span></a></div>
+									@endif
+									@if($canSeeRoute('asset-types.index'))
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('asset-types.*') ? 'active' : '' }}" href="{{ route('asset-types.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Asset Types</span></a></div>
+									@endif
+								</div>
+							</div>
+							@endif
+
 							<!-- Attendance Menu (Timesheet intentionally excluded) -->
-							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('attendance-records.*', 'biometric-attendance.*', 'attendance-regularizations.*', 'attendance-policies*') ? 'here show' : '' }}">
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('attendance-records.*', 'biometric-attendance.*', 'attendance-regularizations.*', 'attendance-policies*', 'shifts.*') ? 'here show' : '' }}">
 								<span class="menu-link">
 									<span class="menu-icon"><span class="svg-icon svg-icon-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></span>
 									<span class="menu-title">Attendance</span><span class="menu-arrow"></span>
@@ -435,6 +459,7 @@
 									@if($canSeeRoute('attendance-regularizations.index'))
 									<div class="menu-item"><a class="menu-link {{ request()->routeIs('attendance-regularizations.*') ? 'active' : '' }}" href="{{ route('attendance-regularizations.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Attendance Regularizations</span></a></div>
 									@endif
+									<div class="menu-item"><a class="menu-link {{ request()->routeIs('shifts.*') ? 'active' : '' }}" href="{{ route('shifts.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Shift List</span></a></div>
 									
 
 
@@ -533,7 +558,7 @@
 
 							<!-- Shift Management Menu -->
 							<div data-kt-menu-trigger="click"
-							     class="menu-item menu-accordion {{ request()->routeIs('shifts.*', 'break-times.*', 'timetables.*', 'shift-list*', 'schedule.department*', 'schedule.employee*', 'schedule.group*') ? 'here show' : '' }}">
+							     class="menu-item menu-accordion {{ request()->routeIs('break-times.*', 'timetables.*', 'shift-list*', 'schedule.department*', 'schedule.employee*', 'schedule.group*') ? 'here show' : '' }}">
 
 							    <span class="menu-link">
 							        <span class="menu-icon">
@@ -557,17 +582,6 @@
 							    </span>
 
 							    <div class="menu-sub menu-sub-accordion menu-active-bg">
-
-							        <!-- Shift List -->
-							        <div class="menu-item">
-							            <a class="menu-link {{ request()->routeIs('shifts.*', 'shift-list*') ? 'active' : '' }}"
-							               href="{{ route('shifts.index') }}">
-							                <span class="menu-bullet">
-							                    <span class="bullet bullet-dot"></span>
-							                </span>
-							                <span class="menu-title">Shift List</span>
-							            </a>
-							        </div>
 
 							        <!-- Break Time -->
 							        <div class="menu-item">

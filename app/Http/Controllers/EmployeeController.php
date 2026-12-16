@@ -138,7 +138,12 @@ class EmployeeController extends Controller
     {
         $shifts = DB::table('shifts');
         if (Schema::hasColumn('shifts', 'status')) {
-            $shifts->where('status', 1);
+            $shifts->where(function ($query) use ($employee) {
+                $query->where('status', 'active');
+                if ($employee?->shift_id) {
+                    $query->orWhere('id', $employee->shift_id);
+                }
+            });
         }
 
         $weekendSetups = DB::table('weekend_setups')->where('status', 1);
@@ -251,7 +256,12 @@ class EmployeeController extends Controller
 
         $shiftRule = Rule::exists('shifts', 'id');
         if (Schema::hasColumn('shifts', 'status')) {
-            $shiftRule->where('status', 1);
+            $shiftRule->where(function ($query) use ($e) {
+                $query->where('status', 'active');
+                if ($e?->shift_id) {
+                    $query->orWhere('id', $e->shift_id);
+                }
+            });
         }
 
         $weekendSetupRule = Rule::exists('weekend_setups', 'id')->where('status', 1);

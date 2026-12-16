@@ -5,20 +5,34 @@ namespace App\Http\Controllers;
 use App\Models\Shift;
 use App\Models\Timetable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class ShiftController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Fetch all timetables for the modal
-        $timetables = Timetable::all();
-        
-        // You can adapt your stats here if you want
-        $totalShifts = Shift::count();
-        $shifts = Shift::latest()->paginate(10);
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:191'],
+            'type' => ['nullable', Rule::in(['day', 'night'])],
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'per_page' => ['nullable', 'integer', Rule::in([9, 18, 27, 36])],
+        ]);
+        $query = Shift::query()
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
+            ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('is_night_shift', $type === 'night'))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status));
 
-        return view('shifts.index', compact('timetables', 'shifts', 'totalShifts'));
+        return view('shifts.index', [
+            'shifts' => $query->orderBy('name')->paginate((int) ($filters['per_page'] ?? 9))->withQueryString(),
+            'filters' => $filters,
+            'counts' => [
+                'total' => Shift::count(),
+                'active' => Shift::where('status', 'active')->count(),
+                'inactive' => Shift::where('status', 'inactive')->count(),
+                'night' => Shift::where('is_night_shift', true)->count(),
+                'day' => Shift::where('is_night_shift', false)->count(),
+            ],
+        ]);
     }
 
     public function searchTimetable(Request $request)
@@ -35,37 +49,33 @@ class ShiftController extends Controller
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'id'         => 'nullable|exists:shifts,id',
-            'name'       => 'required|string|max:255',
-            'unit'       => 'required|in:day,week,month',
-            'cycle'      => 'required|integer|min:1|max:31',
-            'auto_shift' => 'boolean',
-            'schedule'   => 'required|array',
+        $data = $request->validate([
+            'id' => ['nullable', 'integer', 'exists:shifts,id'],
+            'name' => ['required', 'string', 'max:191', Rule::unique('shifts', 'name')->ignore($request->input('id'))],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i'],
+            'break_duration' => ['required', 'integer', 'min:0', 'max:1440'],
+            'break_start_time' => ['nullable', 'required_with:break_end_time', 'date_format:H:i'],
+            'break_end_time' => ['nullable', 'required_with:break_start_time', 'date_format:H:i'],
+            'grace_period' => ['required', 'integer', 'min:0', 'max:1440'],
+            'is_night_shift' => ['nullable', 'boolean'],
+            'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'errors'  => $validator->errors(),
-            ], 422);
+        $data['is_night_shift'] = $request->boolean('is_night_shift');
+        $shiftId = $data['id'] ?? null;
+        unset($data['id']);
+        if ($shiftId) {
+            $shift = Shift::findOrFail($shiftId);
+            $shift->update($data);
+        } else {
+            $shift = Shift::create($data);
         }
-
-        $shift = Shift::updateOrCreate(
-            ['id' => $request->id],
-            [
-                'name'          => $request->name,
-                'unit'          => $request->unit,
-                'cycle'         => $request->cycle,
-                'auto_shift'    => $request->boolean('auto_shift'),
-                'schedule_data' => $request->schedule,
-            ]
-        );
 
         return response()->json([
             'success' => true,
-            'message' => $request->id ? 'Shift updated successfully!' : 'Shift saved successfully!',
-            'data'    => $shift,
+            'message' => $request->id ? 'Shift updated successfully.' : 'Shift created successfully.',
+            'data' => $shift->fresh(),
         ]);
     }
 

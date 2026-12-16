@@ -339,9 +339,10 @@ class OrganizationController extends Controller
                     fn($q, $v) => $q->whereDate("end_date", "<=", $v)
                 );
         }
-        $items = $query
-            ->latest()
-            ->paginate($type === "holidays" ? 20 : 10)
+        $items = ($type === "holidays"
+            ? $query->orderBy("holiday_date")->orderBy("name")
+            : $query->latest())
+            ->paginate($type === "holidays" ? 50 : 10)
             ->withQueryString();
         return view("organization.index", [
             "type" => $type,
@@ -475,6 +476,15 @@ class OrganizationController extends Controller
                 ->ignore($id);
         }
         if ($type === "holidays") {
+            $branchIds = $r->input("branch_ids", []);
+            if (is_array($branchIds) && in_array("all", $branchIds, true)) {
+                $allIds = DB::table("branches")
+                    ->where("status", 1)
+                    ->pluck("id")
+                    ->map(fn($id) => (string) $id)
+                    ->all();
+                $r->merge(["branch_ids" => $allIds]);
+            }
             $r->validate(
                 [
                     "category" =>

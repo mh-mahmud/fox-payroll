@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             BranchSeeder::class,      // 10 branches
+            BangladeshPublicHolidays2027Seeder::class,
             DepartmentSeeder::class,  // 14 departments
             DesignationSeeder::class, // 15 designations
             EmployeeSeeder::class,    // 200 employees

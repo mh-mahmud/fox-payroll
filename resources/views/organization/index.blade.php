@@ -1518,8 +1518,9 @@
                         </select>
                     </div>
                     <div class="col-md-2"><select name="year" class="form-select">
+                            <option value="" @selected(!request()->filled('year'))>All Years</option>
                             @foreach (range(now()->year - 1, now()->year + 2) as $year)
-                                <option value="{{ $year }}" @selected(request('year', now()->year) == $year)>{{ $year }}
+                                <option value="{{ $year }}" @selected(request('year') == $year)>{{ $year }}
                                 </option>
                             @endforeach
                         </select>
@@ -1532,8 +1533,10 @@
                             class="btn btn-light-danger"
                             href="{{ route('organization.index', 'holidays') }}">Clear</a></div>
                 </form>
-                @if (request('year', now()->year))
-                    <span class="badge badge-light mt-3">Year: {{ request('year', now()->year) }}</span>
+                @if (request()->filled('year'))
+                    <span class="badge badge-light mt-3">Year: {{ request('year') }}</span>
+                @else
+                    <span class="badge badge-light mt-3">All years</span>
                 @endif
             </div>
         </div>
@@ -1633,6 +1636,7 @@
                         </div>
                         <div class="mb-4"><label class="form-label required">Applicable Branches</label><select
                                 name="branch_ids[]" class="form-select" multiple required>
+                                <option value="all">All Branch</option>
                                 @foreach ($branches as $branch)
                                     <option value="{{ $branch->id }}">{{ $branch->name }}</option>
                                 @endforeach
@@ -1852,20 +1856,42 @@
             select.after(widget);
             var menu = widget.querySelector('.holiday-multi-menu'),
                 button = widget.querySelector('button'),
-                caption = button.querySelector('span');
+                caption = button.querySelector('span'),
+                allInput = null,
+                branchInputs = [];
             [...select.options].forEach(function(option) {
                 var label = document.createElement('label');
                 label.className = 'holiday-multi-option';
                 label.innerHTML = '<input type="checkbox" value="' + option.value + '"><span></span>';
+                var input = label.querySelector('input');
+                if (option.value === 'all') {
+                    allInput = input;
+                    allInput.addEventListener('change', function() {
+                        if (allInput.checked) {
+                            branchInputs.forEach(function(x) { x.checked = true; });
+                        }
+                        sync();
+                    });
+                } else {
+                    branchInputs.push(input);
+                    input.addEventListener('change', sync);
+                }
                 label.querySelector('span').textContent = option.text;
                 menu.appendChild(label)
             });
 
             function sync() {
-                var checked = [...menu.querySelectorAll('input:checked')].map(x => x.value);
-                [...select.options].forEach(o => o.selected = checked.includes(o.value));
-                caption.textContent = checked.length ? checked.length + ' Branch' + (checked.length > 1 ? 'es' :
-                    '') + ' Selected' : 'Select Branches'
+                if (allInput && branchInputs.length) {
+                    var allBranchesChecked = branchInputs.every(function(x) { return x.checked; });
+                    allInput.checked = allBranchesChecked;
+                }
+                var checked = branchInputs.filter(function(x) { return x.checked; }).map(function(x) { return x.value; });
+                var allChecked = allInput && allInput.checked;
+                [...select.options].forEach(function(o) {
+                    o.selected = o.value !== 'all' && checked.includes(o.value);
+                });
+                caption.textContent = allChecked ? 'All Branches'
+                    : (checked.length ? checked.length + ' Branch' + (checked.length > 1 ? 'es' : '') + ' Selected' : 'Select Branches');
             }
             menu.addEventListener('change', sync);
             button.addEventListener('click', () => widget.classList.toggle('open'));
@@ -1874,9 +1900,16 @@
             });
             holidayBranchWidget = {
                 refresh: function(ids, disabled) {
-                    menu.querySelectorAll('input').forEach(x => {
-                        x.checked = ids.includes(x.value);
-                        x.disabled = disabled
+                    ids = ids.map(String);
+                    var allBranchValues = branchInputs.map(function(x) { return x.value; });
+                    var selectAll = ids.includes('all') || (branchInputs.length && allBranchValues.every(function(v) { return ids.includes(v); }));
+                    if (allInput) {
+                        allInput.checked = selectAll;
+                        allInput.disabled = disabled;
+                    }
+                    branchInputs.forEach(function(x) {
+                        x.checked = disabled ? false : (selectAll ? true : ids.includes(x.value));
+                        x.disabled = disabled;
                     });
                     button.disabled = disabled;
                     sync()

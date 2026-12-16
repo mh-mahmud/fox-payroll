@@ -1,458 +1,381 @@
 @extends('layouts.master')
 
 @section('content')
-<meta name="csrf-token" content="{{ csrf_token() }}">
-
-<!-- Assumes jQuery & jQuery UI are in your Master Layout -->
 <style>
-    /* Modern Page Layout */
-    .page-container { padding: 22px 44px; background: #f8fafc; min-height: calc(100vh - 60px); }
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .page-header h1 { margin: 0; font-size: 22px; color: #111827; }
-    .page-header p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
-    
-    .btn-add { border: none; background: #10b981; color: white; padding: 9px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    
-    /* Clean Data Table */
-    .table-wrapper { background: white; border: 1px solid #e2e8f0; border-radius: 11px; padding: 0; overflow: hidden; }
-    .custom-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .custom-table th { background: #f8fafc; font-weight: 600; color: #475569; padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    .custom-table td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
-    .custom-table tbody tr:hover { background: #f8fafc; }
-    
-    .link-name { color: #3b82f6; text-decoration: none; cursor: pointer; font-weight: 500; }
-    .link-name:hover { text-decoration: underline; }
-    
-    .action-btn { background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px; transition: 0.2s; }
-    .action-edit { color: #10b981; }
-    .action-delete { color: #ef4444; }
-    .action-btn:hover { opacity: 0.7; transform: scale(1.1); }
-
-    /* Modal Styles */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 9999; align-items: center; justify-content: center; padding: 20px; }
-    .modal-overlay.show { display: flex; }
-    .modal-box { background: white; width: 1150px; max-width: 95%; max-height: 92vh; overflow-y: auto; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
-    .modal-header { display: flex; justify-content: space-between; padding: 20px 22px; border-bottom: 1px solid #e5e7eb; }
-    .modal-header h2 { margin: 0; font-size: 19px; }
-    .modal-header p { margin: 4px 0 0; color: #64748b; font-size: 12px; }
-    .modal-close { border: none; background: transparent; font-size: 27px; color: #64748b; cursor: pointer; }
-
-    .modal-body { padding: 20px; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 15px 22px; border-top: 1px solid #e5e7eb; }
-    .btn-cancel { border: 1px solid #dbe1e8; background: white; padding: 9px 16px; border-radius: 7px; cursor: pointer; }
-    .btn-save { border: none; background: #10b981; color: white; padding: 9px 20px; border-radius: 7px; cursor: pointer; }
-
-    /* Form inputs */
-    .form-control { width: 100%; box-sizing: border-box; border: 1px solid #dbe1e8; border-radius: 7px; padding: 9px 11px; outline: none; font-size: 14px; }
-    .form-control:focus { border-color: #10b981; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    .required { color: #ef4444; }
-
-    /* Left Panel & Grid */
-    .tt-table th, .tt-table td { font-size: 13px; padding: 8px 10px; }
-    .tt-table tbody tr { cursor: pointer; }
-    .tt-table tbody tr:hover { background: #f1f5f9; }
-    .grid-table th, .grid-table td { text-align: center; vertical-align: middle; min-width: 95px; padding: 4px; }
-    .grid-input { width: 100%; border: 1px solid #dbe1e8; border-radius: 4px; padding: 5px; text-align: center; font-size: 12px; }
-    .grid-input:focus { border-color: #10b981; outline: none; }
-    .cell-filled { background: #fef3c7 !important; }
-    .ui-autocomplete { z-index: 10000 !important; max-height: 200px; overflow-y: auto; }
-
-    /* Toggle Switch (Auto Shift) */
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; margin-bottom: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 24px; }
-    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
-    input:checked + .slider { background-color: #10b981; }
-    input:checked + .slider:before { transform: translateX(20px); }
+.shift-list-page { color:#172033; font-size:14px; }
+.shift-list-page .page-title { color:#172033; font-size:24px; }
+.shift-list-page .summary-card,.shift-list-page .shift-card,.shift-list-page .filter-panel,.shift-list-page .pagination-panel { border:1px solid #e0e5ed; border-radius:12px; background:#fff; box-shadow:0 2px 5px rgba(20,35,55,.07); }
+.shift-list-page .summary-card { position:relative; min-height:112px; overflow:hidden; padding:18px 20px; }
+.shift-list-page .summary-card small { display:block; color:#64748b; font-size:13px; }
+.shift-list-page .summary-card strong { display:block; margin-top:5px; font-size:23px; }
+.shift-list-page .summary-card span { display:block; margin-top:4px; color:#64748b; font-size:11px; }
+.shift-list-page .summary-icon { position:absolute; top:-11px; right:-8px; display:grid!important; width:70px; height:70px; place-items:center; border-radius:50%; background:#f0f3f8; color:#66758a!important; font-size:22px!important; }
+.shift-list-page .summary-active .summary-icon { background:#e9fbef; color:#42a966!important; }
+.shift-list-page .summary-night .summary-icon { background:#f1f3f8; color:#53627b!important; }
+.shift-list-page .summary-day .summary-icon { background:#eaf2ff; color:#397af0!important; }
+.shift-list-page .filter-panel { overflow:hidden; }
+.shift-list-page .filter-panel form { display:flex; align-items:center; gap:9px; flex-wrap:wrap; padding:13px; }
+.shift-list-page .filter-search { min-width:220px; flex:1; }
+.shift-list-page .filter-type { width:160px; }
+.shift-list-page .status-tabs { display:flex; gap:8px; padding:0 13px; border-top:1px solid #edf0f4; }
+.shift-list-page .status-tabs a { display:inline-flex; align-items:center; gap:7px; padding:12px 10px; border-bottom:2px solid transparent; color:#66758a; text-decoration:none; white-space:nowrap; }
+.shift-list-page .status-tabs a.active { color:#299a65; border-color:#4bb47c; font-weight:700; }
+.shift-list-page .status-count { padding:2px 7px; border-radius:12px; background:#eef1f5; color:#66758a; font-size:11px; }
+.shift-list-page .shift-card { height:100%; padding:20px; }
+.shift-list-page .shift-card-header { display:flex; justify-content:space-between; gap:12px; }
+.shift-list-page .shift-name-wrap { display:flex; gap:11px; min-width:0; }
+.shift-list-page .shift-symbol { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:10px; background:#f0f3f8; color:#66758a; font-size:18px; }
+.shift-list-page .shift-card h2 { margin:2px 0 8px; color:#172033; font-size:17px; font-weight:700; }
+.shift-list-page .shift-badges { display:flex; flex-wrap:wrap; gap:6px; }
+.shift-list-page .type-badge,.shift-list-page .status-badge { padding:4px 8px; border:1px solid; border-radius:7px; font-size:11px; }
+.shift-list-page .type-day { border-color:#f7dfaa; background:#fff8e7; color:#96640c; }
+.shift-list-page .type-night { border-color:#d5dce7; background:#f1f4f8; color:#40516c; }
+.shift-list-page .status-active { border-color:#c5ebd3; background:#edf9f1; color:#21834b; }
+.shift-list-page .status-inactive { border-color:#dce1e8; background:#f6f7f9; color:#687588; }
+.shift-list-page .shift-actions { display:flex; align-items:flex-start; gap:3px; }
+.shift-list-page .shift-actions button { width:28px; height:28px; padding:0; border:0; border-radius:5px; background:transparent; color:#748197; }
+.shift-list-page .shift-actions button:hover { background:#f0f3f8; color:#263448; }
+.shift-list-page .shift-details-grid { display:grid; grid-template-columns:1fr 1fr; gap:17px 12px; margin-top:22px; }
+.shift-list-page .detail-item { display:flex; align-items:flex-start; gap:9px; min-width:0; }
+.shift-list-page .detail-item i { margin-top:2px; color:#77859a; }
+.shift-list-page .detail-item strong { display:block; color:#263448; font-size:13px; }
+.shift-list-page .detail-item small { display:block; margin-top:2px; color:#718096; font-size:11px; }
+.shift-list-page .shift-description { min-height:43px; margin-top:17px; padding-top:14px; border-top:1px solid #edf0f4; color:#59687d; font-size:13px; line-height:1.5; }
+.shift-list-page .pagination-panel { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding:13px 15px; color:#718096; font-size:12px; }
+.shift-list-page .modal-content { border:0; border-radius:12px; box-shadow:0 12px 45px rgba(18,30,50,.22); }
+.shift-list-page .modal-header { margin:0 22px; padding:18px 0 13px; border-bottom:1px solid #e5e7eb; }
+.shift-list-page .modal-body { padding:18px 22px; }
+.shift-list-page .modal-footer { margin:0 22px; padding:13px 0 18px; border-top:1px solid #e5e7eb; }
+.shift-list-page .detail-view-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px 24px; padding:8px 0; }
+.shift-list-page .detail-view-label { display:block; margin-bottom:5px; color:#68778e; }
+.shift-list-page .detail-view-value { color:#172033; font-weight:600; }
+.shift-details-dialog { width:calc(100% - 24px); max-width:680px; }
+.shift-details-modal .modal-content { overflow:hidden; border:1px solid #e1e5eb; border-radius:12px; box-shadow:0 20px 55px rgba(15,23,42,.22); }
+.shift-details-modal .modal-header { display:flex; align-items:center; gap:12px; min-height:78px; margin:0; padding:17px 24px; border-bottom:1px solid #e5e9ef; }
+.shift-details-heading { display:flex; align-items:center; gap:12px; margin:0; color:#111827; font-size:20px; font-weight:700; }
+.shift-details-heading-icon { display:grid; width:36px; height:36px; flex:0 0 36px; place-items:center; border-radius:10px; background:#eff3f8; color:#43536c; font-size:17px; }
+.shift-details-modal .modal-header .btn-close { margin-left:auto; }
+.shift-details-modal .modal-body { padding:22px 24px 25px; }
+.shift-details-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px 26px; }
+.shift-details-item { min-width:0; }
+.shift-details-label { display:flex; align-items:center; gap:8px; margin-bottom:5px; color:#68778e; font-size:14px; font-weight:500; }
+.shift-details-label i { color:#77869b; font-size:14px; }
+.shift-details-value { min-height:20px; color:#111827; font-size:14px; font-weight:500; overflow-wrap:anywhere; }
+.shift-details-value.time-value { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.shift-details-value.working-hours { color:#35a653; }
+.shift-details-value.grace-period { color:#397af0; }
+.shift-details-type,.shift-details-status { display:inline-block; padding:3px 8px; border:1px solid #d3dae5; border-radius:8px; background:#f3f5f8; color:#35445d; font-size:12px; line-height:1.25; }
+.shift-details-status.status-active { border-color:#c5ebd3; background:#f0fbf4; color:#238444; }
+.shift-details-status.status-inactive { border-color:#dce1e8; background:#f6f7f9; color:#687588; }
+.shift-details-description { grid-column:1 / -1; }
+.shift-details-description .shift-details-value { font-weight:400; line-height:1.5; }
+@media(max-width:767px) {
+    .shift-list-page .filter-search,.shift-list-page .filter-type { width:100%; min-width:100%; }
+    .shift-list-page .filter-panel form > .btn { flex:1; }
+    .shift-list-page .pagination-panel { align-items:flex-start; flex-direction:column; }
+}
+@media(max-width:575px) {
+    .shift-details-modal .modal-header { padding:15px 18px; }
+    .shift-details-modal .modal-body { padding:19px 18px; }
+    .shift-details-grid { gap:18px 12px; }
+    .shift-details-heading { font-size:18px; }
+}
 </style>
 
-<div class="page-container">
-    <div class="page-header">
-        <div>
-            <h1>Shifts</h1>
-            <p>Manage shift rosters and schedules.</p>
-        </div>
-        <button type="button" class="btn-add" onclick="openShiftModal()">
-            + Add Shift
-        </button>
-    </div>
-
-    <div class="table-wrapper">
-        <table class="custom-table">
-            <thead>
-                <tr>
-                    <th>Shift Name</th>
-                    <th>Timetable</th>
-                    <th>Unit</th>
-                    <th>Cycle</th>
-                    <th>Auto Shift</th>
-                    <th>Weekly Overtime</th>
-                    <th style="width: 100px; text-align: center;">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($shifts as $s)
-                <tr>
-                    <td>
-                        <a class="link-name" onclick="editShift({{ $s->id }})">{{ $s->name }}</a>
-                    </td>
-                    <td>
-                        @php
-                            $uniqueTimetables = [];
-                            if(is_array($s->schedule_data) || is_object($s->schedule_data)) {
-                                foreach($s->schedule_data as $row) {
-                                    foreach($row as $cell) {
-                                        if(!empty($cell) && !in_array($cell, $uniqueTimetables)) {
-                                            $uniqueTimetables[] = $cell;
-                                        }
-                                    }
-                                }
-                            }
-                            echo implode(', ', array_slice($uniqueTimetables, 0, 3)); 
-                            if(count($uniqueTimetables) > 3) echo '...';
-                        @endphp
-                    </td>
-                    <td>{{ ucfirst($s->unit) }}</td>
-                    <td>{{ $s->cycle }}</td>
-                    <td>{{ $s->auto_shift ? 'Yes' : 'No' }}</td>
-                    <td><span style="color:#ef4444; font-size: 18px; font-weight: bold;">⊖</span></td>
-                    <td style="text-align: center;">
-                        <button class="action-btn action-edit" onclick="editShift({{ $s->id }})" title="Edit">✎</button>
-                        <button class="action-btn action-delete" onclick="deleteShift({{ $s->id }})" title="Delete">🗑</button>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" style="text-align: center; padding: 30px; color: #64748b;">No shifts found.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    
-    <div style="margin-top: 15px;">
-        {{ $shifts->links() }}
+<div class="toolbar py-2" id="kt_toolbar">
+    <div class="container-fluid">
+        <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-1">
+            <li class="breadcrumb-item text-muted"><a href="{{ route('dashboard') }}" class="text-muted text-hover-primary">Dashboard</a></li>
+            <li class="breadcrumb-item"><span class="bullet bg-gray-200 w-5px h-2px"></span></li>
+            <li class="breadcrumb-item text-muted">Attendance</li>
+            <li class="breadcrumb-item"><span class="bullet bg-gray-200 w-5px h-2px"></span></li>
+            <li class="breadcrumb-item text-dark">Shift List</li>
+        </ul>
     </div>
 </div>
 
-{{-- ADD / EDIT SHIFT MODAL --}}
-<div class="modal-overlay" id="shiftModal">
-    <div class="modal-box">
+<div class="container-fluid py-3 shift-list-page">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div><h1 class="page-title fw-bold my-1">Shifts</h1><div class="text-muted">Manage work shifts and schedules.</div></div>
+        <button type="button" class="btn btn-success fw-bold" id="addShiftButton"><i class="bi bi-plus-lg me-1"></i>Add Shift</button>
+    </div>
+
+    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+    @if(isset($errors) && $errors->any() && !old('shift_form'))<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-xl-3"><div class="summary-card h-100"><small>Total Shifts</small><strong>{{ number_format($counts['total']) }}</strong><span>All shifts</span><span class="summary-icon"><i class="bi bi-people"></i></span></div></div>
+        <div class="col-6 col-xl-3"><div class="summary-card summary-active h-100"><small>Active Shifts</small><strong>{{ number_format($counts['active']) }}</strong><span>Currently active</span><span class="summary-icon"><i class="bi bi-sun"></i></span></div></div>
+        <div class="col-6 col-xl-3"><div class="summary-card summary-night h-100"><small>Night Shifts</small><strong>{{ number_format($counts['night']) }}</strong><span>Night schedule</span><span class="summary-icon"><i class="bi bi-moon"></i></span></div></div>
+        <div class="col-6 col-xl-3"><div class="summary-card summary-day h-100"><small>Day Shifts</small><strong>{{ number_format($counts['day']) }}</strong><span>Day schedule</span><span class="summary-icon"><i class="bi bi-sun"></i></span></div></div>
+    </div>
+
+    <section class="filter-panel mb-3">
+        <form method="GET" action="{{ route('shifts.index') }}">
+            <input type="search" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control form-control-solid filter-search" placeholder="Search..." aria-label="Search shifts">
+            <select name="type" class="form-select form-select-solid filter-type" aria-label="Filter by shift type">
+                <option value="">All Types</option>
+                <option value="day" @selected(($filters['type'] ?? '') === 'day')>Day Shift</option>
+                <option value="night" @selected(($filters['type'] ?? '') === 'night')>Night Shift</option>
+            </select>
+            @if(!empty($filters['status']))<input type="hidden" name="status" value="{{ $filters['status'] }}">@endif
+            @if(!empty($filters['per_page']))<input type="hidden" name="per_page" value="{{ $filters['per_page'] }}">@endif
+            <button type="submit" class="btn btn-light"><i class="bi bi-funnel me-1"></i>Filters</button>
+            @if($filters)<a href="{{ route('shifts.index') }}" class="btn btn-light" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg"></i></a>@endif
+        </form>
+        <nav class="status-tabs" aria-label="Shift status filters">
+            <a class="{{ empty($filters['status']) ? 'active' : '' }}" href="{{ route('shifts.index', request()->except(['page', 'status'])) }}"><i class="bi bi-grid"></i>All <span class="status-count">{{ $counts['total'] }}</span></a>
+            <a class="{{ ($filters['status'] ?? '') === 'active' ? 'active' : '' }}" href="{{ route('shifts.index', array_merge(request()->except(['page', 'status']), ['status' => 'active'])) }}"><i class="bi bi-check-circle"></i>Active <span class="status-count">{{ $counts['active'] }}</span></a>
+            <a class="{{ ($filters['status'] ?? '') === 'inactive' ? 'active' : '' }}" href="{{ route('shifts.index', array_merge(request()->except(['page', 'status']), ['status' => 'inactive'])) }}"><i class="bi bi-x-circle"></i>Inactive <span class="status-count">{{ $counts['inactive'] }}</span></a>
+        </nav>
+    </section>
+
+    <div class="row g-3">
+        @forelse($shifts as $shift)
+            <div class="col-12 col-xl-4 col-md-6">
+                <article class="shift-card">
+                    <div class="shift-card-header">
+                        <div class="shift-name-wrap">
+                            <span class="shift-symbol"><i class="bi {{ $shift->is_night_shift ? 'bi-moon' : 'bi-sun' }}"></i></span>
+                            <div>
+                                <h2>{{ $shift->name }}</h2>
+                                <div class="shift-badges">
+                                    <span class="type-badge {{ $shift->is_night_shift ? 'type-night' : 'type-day' }}">{{ $shift->type }}</span>
+                                    <span class="status-badge status-{{ $shift->status }}">{{ ucfirst($shift->status) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shift-actions">
+                            <button type="button" data-shift-view="{{ route('shifts.show', $shift) }}" aria-label="View shift" title="View"><i class="bi bi-eye"></i></button>
+                            <button type="button" data-shift-edit="{{ route('shifts.show', $shift) }}" aria-label="Edit shift" title="Edit"><i class="bi bi-pencil-square"></i></button>
+                            <button type="button" data-shift-delete="{{ route('shifts.destroy', $shift) }}" aria-label="Delete shift" title="Delete"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="shift-details-grid">
+                        <div class="detail-item"><i class="bi bi-clock"></i><div><strong>{{ \Illuminate\Support\Carbon::parse($shift->start_time)->format('H:i') }} - {{ \Illuminate\Support\Carbon::parse($shift->end_time)->format('H:i') }}</strong><small>Shift Hours</small></div></div>
+                        <div class="detail-item"><i class="bi bi-stopwatch"></i><div><strong>{{ $shift->break_duration }} minutes</strong><small>Break Duration</small></div></div>
+                        <div class="detail-item"><i class="bi bi-calendar3"></i><div><strong>{{ number_format($shift->working_hours, 1) }} hours</strong><small>Working Time</small></div></div>
+                        <div class="detail-item"><i class="bi bi-clock-history"></i><div><strong>{{ $shift->grace_period }} minutes</strong><small>Grace Period</small></div></div>
+                    </div>
+                    <div class="shift-description">{{ $shift->description ?: 'No description provided.' }}</div>
+                </article>
+            </div>
+        @empty
+            <div class="col-12"><div class="text-center bg-white rounded-3 border p-10"><i class="bi bi-clock-history fs-2 text-muted"></i><h2 class="h5 mt-3">No shifts found</h2><p class="text-muted mb-0">No shifts match your current search or filters.</p></div></div>
+        @endforelse
+    </div>
+
+    <div class="pagination-panel">
+        <span>Showing {{ $shifts->firstItem() ?? 0 }} to {{ $shifts->lastItem() ?? 0 }} of {{ $shifts->total() }} results</span>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <form method="GET" action="{{ route('shifts.index') }}" class="d-flex align-items-center gap-2">
+                @foreach(['search', 'type', 'status'] as $key)
+                    @if(!empty($filters[$key]))<input type="hidden" name="{{ $key }}" value="{{ $filters[$key] }}">@endif
+                @endforeach
+                <label for="shiftPageSize" class="text-nowrap">Rows per page:</label>
+                <select id="shiftPageSize" name="per_page" class="form-select form-select-solid form-select-sm" onchange="this.form.submit()">
+                    @foreach([9, 18, 27, 36] as $pageSize)<option value="{{ $pageSize }}" @selected((int) ($filters['per_page'] ?? 9) === $pageSize)>{{ $pageSize }}</option>@endforeach
+                </select>
+            </form>
+            {{ $shifts->onEachSide(1)->links('pagination::bootstrap-5') }}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="shiftFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="shiftForm" method="POST" action="{{ route('shifts.store') }}">
+                @csrf
+                <input type="hidden" name="id" id="shiftId" value="{{ old('id') }}">
+                <input type="hidden" name="shift_form" value="1">
+                <div class="modal-header"><h2 class="modal-title fs-4 fw-bold" id="shiftFormTitle">Add New Shift</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="shiftFormErrors" role="alert"></div>
+                    <div class="mb-3"><label class="form-label required fw-semibold" for="shiftName">Shift Name</label><input id="shiftName" name="name" class="form-control form-control-solid" value="{{ old('name') }}" placeholder="e.g. Morning Shift" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold" for="shiftDescription">Description</label><textarea id="shiftDescription" name="description" rows="2" class="form-control form-control-solid" placeholder="e.g. Standard morning shift for office staff...">{{ old('description') }}</textarea></div>
+                    <div class="mb-3"><label class="form-label required fw-semibold" for="shiftStartTime">Start Time</label><input id="shiftStartTime" type="time" name="start_time" class="form-control form-control-solid" value="{{ old('start_time') }}" required></div>
+                    <div class="mb-3"><label class="form-label required fw-semibold" for="shiftEndTime">End Time</label><input id="shiftEndTime" type="time" name="end_time" class="form-control form-control-solid" value="{{ old('end_time') }}" required></div>
+                    <div class="mb-3"><label class="form-label required fw-semibold" for="breakDuration">Break Duration (minutes)</label><input id="breakDuration" type="number" min="0" max="1440" name="break_duration" class="form-control form-control-solid" value="{{ old('break_duration', 60) }}" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold" for="breakStartTime">Break Start Time</label><input id="breakStartTime" type="time" name="break_start_time" class="form-control form-control-solid" value="{{ old('break_start_time') }}"></div>
+                    <div class="mb-3"><label class="form-label fw-semibold" for="breakEndTime">Break End Time</label><input id="breakEndTime" type="time" name="break_end_time" class="form-control form-control-solid" value="{{ old('break_end_time') }}"></div>
+                    <div class="mb-3"><label class="form-label required fw-semibold" for="gracePeriod">Grace Period (minutes)</label><input id="gracePeriod" type="number" min="0" max="1440" name="grace_period" class="form-control form-control-solid" value="{{ old('grace_period', 15) }}" required></div>
+                    <div class="form-check form-switch mb-3"><input type="checkbox" class="form-check-input" id="nightShift" name="is_night_shift" value="1" @checked(old('is_night_shift'))><label class="form-check-label" for="nightShift">Night Shift</label></div>
+                    <div><label class="form-label required fw-semibold" for="shiftStatus">Status</label><select id="shiftStatus" name="status" class="form-select form-select-solid" required><option value="active" @selected(old('status', 'active') === 'active')>Active</option><option value="inactive" @selected(old('status') === 'inactive')>Inactive</option></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success fw-bold" id="shiftSaveButton">Save</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade shift-details-modal" id="shiftDetailsModal" tabindex="-1" aria-labelledby="shiftDetailsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered shift-details-dialog"><div class="modal-content">
         <div class="modal-header">
-            <div>
-                <h2 id="modalTitle">Add Shift</h2>
-                <p>Select the shift on the right side by choosing the timetable from the left side.</p>
-            </div>
-            <button type="button" class="modal-close" onclick="closeShiftModal()">×</button>
+            <h2 class="shift-details-heading" id="shiftDetailsTitle"><span class="shift-details-heading-icon"><i class="bi bi-moon" id="detailsIcon"></i></span>Shift Details</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-
         <div class="modal-body">
-            <input type="hidden" id="shift_id" value="">
-
-            <div class="form-row" style="margin-bottom: 20px;">
-                <div class="form-group">
-                    <label>Shift Name <span class="required">*</span></label>
-                    <input type="text" id="shift_name" class="form-control" placeholder="Enter Shift Name">
-                </div>
-                <div class="form-group">
-                    <label>Auto Shift</label>
-                    <div style="display:flex; align-items:center; gap:10px; margin-top: 4px;">
-                        <label class="switch">
-                            <input type="checkbox" id="auto_shift_toggle">
-                            <span class="slider"></span>
-                        </label>
-                        <span id="auto_shift_label" style="color:#64748b; font-size:13px;">Disable</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                {{-- LEFT PANEL --}}
-                <div class="col-md-5 border-end" style="max-height: 520px; overflow-y: auto;">
-                    <div style="position: relative; margin-bottom: 10px;">
-                        <input type="text" id="leftSearch" class="form-control" placeholder="⌕ Timetable">
-                    </div>
-                    <table class="table table-sm table-bordered tt-table">
-                        <thead style="position: sticky; top: 0; background: #f8fafc; z-index: 1;">
-                            <tr>
-                                <th></th>
-                                <th>Name</th>
-                                <th>Check-In</th>
-                                <th>Check-Out</th>
-                                <th>Break</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leftTimetableList">
-                            @foreach($timetables as $tt)
-                            <tr onclick="pickFromList('{{ $tt->name }}')">
-                                <td><input type="checkbox" class="tt-checkbox"></td>
-                                <td>{{ $tt->name }}</td>
-                                <td>{{ $tt->check_in }}</td>
-                                <td>{{ $tt->check_out }}</td>
-                                <td>0</td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- RIGHT PANEL --}}
-                <div class="col-md-7">
-                    <div class="form-row mb-3" style="background:#f8fafc;padding:10px;border-radius:8px;">
-                        <div class="form-group mb-0">
-                            <label>Unit*</label>
-                            <select id="unitSelect" class="form-control">
-                                <option value="day">Day</option>
-                                <option value="week">Week</option>
-                                <option value="month">Month</option>
-                            </select>
-                        </div>
-                        <div class="form-group mb-0">
-                            <label>Cycle*</label>
-                            <input type="number" id="cycleInput" class="form-control" value="1" min="1" max="31">
-                        </div>
-                    </div>
-
-                    <div class="table-responsive" style="max-height: 420px; overflow: auto; border: 1px solid #e2e8f0;">
-                        <table class="table table-bordered grid-table" id="dynamicGrid" style="margin-bottom:0;">
-                            <thead id="gridHead" style="position: sticky; top: 0; background: #f8fafc; z-index: 1;"></thead>
-                            <tbody id="gridBody"></tbody>
-                        </table>
-                    </div>
-
-                    <small style="color:#ef4444;display:block;margin-top:10px;">
-                        * Notice: Select the shift on right side by choosing the timetable from the left side.
-                    </small>
-                </div>
+            <div class="shift-details-grid">
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>Shift Name</span><div class="shift-details-value" id="detailsName"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>Type</span><div class="shift-details-value"><span class="shift-details-type" id="detailsType"></span></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>Start Time</span><div class="shift-details-value time-value" id="detailsStart"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>End Time</span><div class="shift-details-value time-value" id="detailsEnd"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-stopwatch"></i>Break Duration</span><div class="shift-details-value time-value" id="detailsBreakDuration"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-stopwatch"></i>Grace Period</span><div class="shift-details-value grace-period time-value" id="detailsGrace"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>Working Hours</span><div class="shift-details-value working-hours time-value" id="detailsWorking"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-lock"></i>Status</span><div class="shift-details-value"><span class="shift-details-status" id="detailsStatus"></span></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>Break Start Time</span><div class="shift-details-value time-value" id="detailsBreakStart"></div></div>
+                <div class="shift-details-item"><span class="shift-details-label"><i class="bi bi-clock"></i>Break End Time</span><div class="shift-details-value time-value" id="detailsBreakEnd"></div></div>
+                <div class="shift-details-item shift-details-description"><span class="shift-details-label"><i class="bi bi-file-earmark-text"></i>Description</span><div class="shift-details-value" id="detailsDescription"></div></div>
             </div>
         </div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-save" id="confirmRosterBtn">Confirm</button>
-            <button type="button" class="btn-cancel" onclick="closeShiftModal()">Cancel</button>
-        </div>
-    </div>
+    </div></div>
 </div>
-
-
-
 @endsection
 
 @section('endScript')
-<!-- jQuery -->
-<!-- <script src="{{url('/')}}/assets/js/jquery-3.6.0.min.js"></script> -->
-<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
-<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
 <script>
-    let activeInput = null;
+document.addEventListener('DOMContentLoaded', function () {
+    const formModalElement = document.getElementById('shiftFormModal');
+    const formModal = bootstrap.Modal.getOrCreateInstance(formModalElement);
+    const detailsModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('shiftDetailsModal'));
+    const form = document.getElementById('shiftForm');
+    const csrf = form.querySelector('input[name="_token"]').value;
+    const errorBox = document.getElementById('shiftFormErrors');
 
-    // Toggle Label Logic
-    $('#auto_shift_toggle').on('change', function() {
-        $('#auto_shift_label').text($(this).is(':checked') ? 'Enable' : 'Disable');
-    });
-
-    function openShiftModal() {
-        $('#shift_id').val('');
-        $('#modalTitle').text('Add Shift');
-        $('#shift_name').val('');
-        $('#unitSelect').val('day');
-        $('#cycleInput').val(1);
-        $('#auto_shift_toggle').prop('checked', false).trigger('change'); // Reset toggle
-        generateGrid();
-        $('#shiftModal').addClass('show');
-    }
-
-    function closeShiftModal() {
-        $('#shiftModal').removeClass('show');
-    }
-
-    $('#shiftModal').on('click', function(e) {
-        if (e.target === this) closeShiftModal();
-    });
-
-    // Edit Functionality
-    function editShift(id) {
-        $.ajax({
-            url: "/shifts/" + id,
-            method: 'GET',
-            success: function(res) {
-                let shift = res.data;
-                
-                $('#shift_id').val(shift.id);
-                $('#modalTitle').text('Edit Shift');
-                $('#shift_name').val(shift.name);
-                $('#unitSelect').val(shift.unit);
-                $('#cycleInput').val(shift.cycle);
-                
-                // Set Auto Shift Toggle
-                $('#auto_shift_toggle').prop('checked', shift.auto_shift == 1).trigger('change');
-
-                generateGrid();
-
-                let schedule = shift.schedule_data;
-                $('#gridBody tr').each(function(rowIndex) {
-                    let $inputs = $(this).find('.grid-input');
-                    $inputs.each(function(colIndex) {
-                        let val = schedule[rowIndex] ? schedule[rowIndex][colIndex] : '';
-                        if (val) {
-                            $(this).val(val).addClass('cell-filled');
-                        }
-                    });
-                });
-
-                $('#shiftModal').addClass('show');
-            },
-            error: function() { alert("Unable to load shift details."); }
-        });
-    }
-
-    // Autocomplete
-    function initAutocomplete() {
-        if ($(".grid-input").hasClass('ui-autocomplete-input')) {
-            $(".grid-input").autocomplete("destroy");
-        }
-
-        $(".grid-input").autocomplete({
-            source: function(request, response) {
-                $.ajax({
-                    url: "{{ route('timetables.search') }}",
-                    dataType: "json",
-                    data: { query: request.term },
-                    success: function(data) {
-                        response($.map(data, function(item) {
-                            return { label: item.name, value: item.name };
-                        }));
-                    }
-                });
-            },
-            minLength: 1,
-            select: function(event, ui) {
-                $(this).val(ui.item.value).addClass('cell-filled');
-                return false;
-            }
-        });
-
-        $(".grid-input").on('focus', function() { activeInput = this; });
-    }
-
-    // Generate Grid
-    function generateGrid() {
-        let unit  = $('#unitSelect').val();
-        let cycle = parseInt($('#cycleInput').val()) || 1;
-        let headHtml = '';
-        let bodyHtml = '';
-
-        if (unit === 'day') {
-            headHtml = '<tr><th>Timetable</th></tr>';
-            for (let r = 1; r <= cycle; r++) {
-                bodyHtml += `<tr><td><input type="text" class="grid-input form-control" placeholder="Type or select..."></td></tr>`;
-            }
-        } else if (unit === 'week') {
-            headHtml = '<tr><th>Cycle</th><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>';
-            for (let r = 1; r <= cycle; r++) {
-                bodyHtml += `<tr><td style="vertical-align:middle;">${r}</td>`;
-                for (let c = 0; c < 7; c++) {
-                    bodyHtml += `<td><input type="text" class="grid-input form-control" placeholder=""></td>`;
-                }
-                bodyHtml += `</tr>`;
-            }
-        } else if (unit === 'month') {
-            headHtml = '<tr><th>Cycle</th>';
-            for (let c = 1; c <= 30; c++) headHtml += `<th>${c}</th>`;
-            headHtml += '</tr>';
-
-            for (let r = 1; r <= cycle; r++) {
-                bodyHtml += `<tr><td style="vertical-align:middle;">${r}</td>`;
-                for (let c = 1; c <= 30; c++) {
-                    bodyHtml += `<td><input type="text" class="grid-input form-control" placeholder=""></td>`;
-                }
-                bodyHtml += `</tr>`;
-            }
-        }
-
-        $('#gridHead').html(headHtml);
-        $('#gridBody').html(bodyHtml);
-        initAutocomplete();
-    }
-
-    $('#unitSelect, #cycleInput').on('change input', function() {
-        let c = parseInt($('#cycleInput').val());
-        if (c < 1) $('#cycleInput').val(1);
-        if (c > 31) $('#cycleInput').val(31);
-        generateGrid();
-    });
-
-    // Left Panel
-    function pickFromList(name) {
-        if (activeInput) {
-            $(activeInput).val(name).addClass('cell-filled');
+    function setFormValue(name, value) {
+        const field = form.elements.namedItem(name);
+        if (field.type === 'checkbox') {
+            field.checked = Boolean(Number(value));
         } else {
-            alert("Please click an input box on the right side first.");
+            field.value = value ?? '';
         }
     }
 
-    $('#leftSearch').on('input', function() {
-        let v = $(this).val().toLowerCase();
-        $('#leftTimetableList tr').each(function() {
-            $(this).toggle($(this).text().toLowerCase().indexOf(v) > -1);
-        });
+    function resetShiftForm() {
+        form.reset();
+        document.getElementById('shiftId').value = '';
+        document.getElementById('shiftFormTitle').textContent = 'Add New Shift';
+        document.getElementById('breakDuration').value = '60';
+        document.getElementById('gracePeriod').value = '15';
+        document.getElementById('shiftStatus').value = 'active';
+        errorBox.classList.add('d-none');
+        errorBox.replaceChildren();
+    }
+
+    async function getShift(url) {
+        const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+        if (!response.ok) throw new Error('Unable to load shift details.');
+        return (await response.json()).data;
+    }
+
+    document.getElementById('addShiftButton').addEventListener('click', function () {
+        resetShiftForm();
+        formModal.show();
     });
 
-    // Save / Update
-    $('#confirmRosterBtn').on('click', function() {
-        let shiftName = $('#shift_name').val().trim();
-        if (!shiftName) return alert("Shift Name is required.");
-
-        let schedule = [];
-        $('#gridBody tr').each(function() {
-            let row = [];
-            $(this).find('input').each(function() { row.push($(this).val()); });
-            schedule.push(row);
-        });
-
-        let $btn = $(this).prop('disabled', true).text('Saving...');
-
-        $.ajax({
-            url: "{{ route('shifts.store') }}",
-            method: 'POST',
-            contentType: 'application/json',
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            data: JSON.stringify({
-                id:          $('#shift_id').val() || null,
-                name:        shiftName,
-                unit:        $('#unitSelect').val(),
-                cycle:       parseInt($('#cycleInput').val()),
-                auto_shift:  $('#auto_shift_toggle').is(':checked') ? 1 : 0, // Send toggle state
-                schedule:    schedule
-            }),
-            success: function(res) {
-                if (res.success) {
-                    alert(res.message);
-                    closeShiftModal();
-                    location.reload();
-                }
-            },
-            error: function(xhr) {
-                console.error(xhr.responseText);
-                alert("Error saving shift.");
-            },
-            complete: function() {
-                $btn.prop('disabled', false).text('Confirm');
+    document.querySelectorAll('[data-shift-edit]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            try {
+                resetShiftForm();
+                const shift = await getShift(button.dataset.shiftEdit);
+                document.getElementById('shiftFormTitle').textContent = 'Edit Shift';
+                document.getElementById('shiftId').value = shift.id;
+                ['name', 'description', 'start_time', 'end_time', 'break_duration', 'break_start_time', 'break_end_time', 'grace_period', 'is_night_shift', 'status'].forEach(function (field) {
+                    setFormValue(field, shift[field]);
+                });
+                formModal.show();
+            } catch (error) {
+                window.alert(error.message);
             }
         });
     });
 
-    // Delete
-    function deleteShift(id) {
-        if (!confirm("Delete this shift?")) return;
-        $.ajax({
-            url: "/shifts/" + id,
-            method: 'DELETE',
-            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-            success: function() { location.reload(); }
+    document.querySelectorAll('[data-shift-view]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            try {
+                const shift = await getShift(button.dataset.shiftView);
+                const text = function (id, value) {
+                    document.getElementById(id).textContent = value;
+                };
+                text('detailsName', shift.name);
+                text('detailsType', shift.type);
+                text('detailsStart', shift.start_time.slice(0, 5));
+                text('detailsEnd', shift.end_time.slice(0, 5));
+                text('detailsBreakDuration', shift.break_duration + ' minutes');
+                text('detailsGrace', shift.grace_period + ' minutes');
+                text('detailsWorking', Number(shift.working_hours).toFixed(1) + ' hours');
+                const status = document.getElementById('detailsStatus');
+                status.textContent = shift.status.charAt(0).toUpperCase() + shift.status.slice(1);
+                status.className = 'shift-details-status status-' + shift.status;
+                text('detailsBreakStart', shift.break_start_time ? shift.break_start_time.slice(0, 5) : '—');
+                text('detailsBreakEnd', shift.break_end_time ? shift.break_end_time.slice(0, 5) : '—');
+                text('detailsDescription', shift.description || 'No description provided.');
+                document.getElementById('detailsIcon').className = 'bi ' + (shift.is_night_shift ? 'bi-moon' : 'bi-sun');
+                detailsModal.show();
+            } catch (error) {
+                window.alert(error.message);
+            }
         });
-    }
+    });
+
+    document.querySelectorAll('[data-shift-delete]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            if (!window.confirm('Delete this shift?')) return;
+            try {
+                const response = await fetch(button.dataset.shiftDelete, {
+                    method: 'DELETE',
+                    headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': csrf},
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message || 'Unable to delete shift.');
+                window.location.reload();
+            } catch (error) {
+                window.alert(error.message);
+            }
+        });
+    });
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorBox.classList.add('d-none');
+        errorBox.replaceChildren();
+        const saveButton = document.getElementById('shiftSaveButton');
+        saveButton.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                const messages = Object.values(result.errors || {}).flat();
+                if (!messages.length) messages.push(result.message || 'Unable to save shift.');
+                messages.forEach(function (message) {
+                    const item = document.createElement('div');
+                    item.textContent = message;
+                    errorBox.appendChild(item);
+                });
+                errorBox.classList.remove('d-none');
+                return;
+            }
+            if (!result.success) throw new Error(result.message || 'Unable to save shift.');
+            window.location.reload();
+        } catch (error) {
+            const item = document.createElement('div');
+            item.textContent = error.message;
+            errorBox.appendChild(item);
+            errorBox.classList.remove('d-none');
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    @if(isset($errors) && $errors->any() && old('shift_form'))
+        formModal.show();
+    @endif
+});
 </script>
 @endsection
